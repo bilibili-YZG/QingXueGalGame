@@ -235,7 +235,7 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #qm button{font:600 30px var(--f-ui);letter-spacing:.14em;padding:26px 0;border-radius:18px;border:2px solid rgba(185,169,255,.8);background:rgba(43,35,84,.92);color:var(--paper);cursor:pointer}
 #qm button:active{background:var(--lav);color:var(--ink)}
 
-#endc{position:absolute;inset:0;background:rgba(12,10,26,.9);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:45}
+#endc{position:absolute;inset:0;background:rgba(12,10,26,.9);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:65}
 #endc.on{display:flex;animation:fin 1s}
 #endc small{font:500 24px var(--f-ui);letter-spacing:.4em;color:var(--lav)}
 #endc h2{font:400 84px var(--f-disp);letter-spacing:.14em;margin:14px 0;color:#fff;text-shadow:0 0 36px var(--sakura)}
@@ -283,6 +283,27 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #stage.mob .seg button{font-size:30px}
 #stage.mob #pn{font-size:32px}
 #stage.mob .row label{font-size:30px}
+#endc .btn{margin-top:34px}
+#ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(12,10,26,.72);cursor:pointer}
+#ph.on{display:flex;animation:fin .3s}
+#ph .pb{width:430px;height:640px;border-radius:38px;background:#14102c;border:3px solid var(--lav);padding:18px;display:flex;flex-direction:column;box-shadow:0 0 50px rgba(185,169,255,.35)}
+#ph .pt{font:600 24px var(--f-ui);text-align:center;color:var(--lav2);padding:6px 0 12px;border-bottom:1px solid rgba(185,169,255,.3)}
+#phm{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 0}
+#ph .bb{max-width:82%;padding:10px 16px;border-radius:18px;margin:6px 0;font-size:24px;line-height:1.4;animation:fin .25s}
+#ph .bb.l{background:#3a3070;align-self:flex-start;border-bottom-left-radius:4px}
+#ph .bb.r{background:var(--sakura);color:#2b1633;align-self:flex-end;border-bottom-right-radius:4px}
+#ph .pn{text-align:center;font-size:18px;color:var(--sakura);animation:bob 1s infinite}
+#mg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(12,10,26,.82)}
+#mg.on{display:flex;animation:fin .3s}
+#mg .mgb{width:660px;padding:28px 34px;border-radius:26px;background:#1c1638;border:3px solid var(--lav);text-align:center}
+#mg h3{font:400 40px var(--f-disp);margin:0 0 6px;letter-spacing:.12em}
+#mg p{margin:0;font-size:22px;color:var(--lav2)}
+#mgbar{position:relative;height:50px;border-radius:25px;background:#2b2354;margin:22px 0 14px;overflow:hidden}
+#mgz{position:absolute;top:0;bottom:0;background:rgba(255,159,189,.6)}
+#mgm{position:absolute;top:0;bottom:0;width:10px;background:#fff;border-radius:5px}
+#mgs{font-size:24px;color:var(--gold);min-height:34px;margin-bottom:10px}
+#mg .btn{width:300px;margin:4px 6px;padding:14px 0;font-size:28px}
+#stage.mob #mg .mgb{width:900px}#stage.mob #mg p,#stage.mob #mgs{font-size:30px}#stage.mob #mg .btn{padding:20px 0;font-size:34px}
 </style>
 </head>
 <body>
@@ -404,6 +425,8 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 
   <div id="endc"><small id="eT"></small><h2 id="eN"></h2><p id="eG"></p><p id="eC"></p><button class="btn" id="eB">回到标题</button></div>
   <div id="cfm"><div class="cb"><p id="cfmt"></p><div class="row"><button class="dbtn warn" id="cfmY">确定</button><button class="dbtn" id="cfmN">取消</button></div></div></div>
+  <div id="mg"><div class="mgb"><h3 id="mgt"></h3><p id="mgh"></p><div id="mgbar"><i id="mgz"></i><b id="mgm"></b></div><div id="mgs"></div><button class="btn" id="mgbtn">点击！</button><button class="btn" id="mgsk" style="width:160px;font-size:20px;padding:8px 0">跳过</button></div></div>
+  <div id="ph"><div class="pb"><div class="pt" id="pht"></div><div id="phm"></div><div class="pn">点击继续 ▶</div></div></div>
   <div id="toast"></div>
 </div>
 </div>
@@ -434,21 +457,24 @@ function END(id){_p({k:'end',id:id})}
 function CAP(a,b){_p({k:'cap',a:a,b:b})}
 function TS(){_p({k:'ts'})}                 // 变性演出
 function UNTS(){_p({k:'unts'})}             // 变回演出
-function ACH(id){_p({k:'ach',id:id})}        // 解锁成就
+function ACH(id){_p({k:'ach',id:id})}
+function MG(t,h,n){_p({k:'mg',t:t,h:h,n:n})}   // 节奏小游戏：结果存 v.mg
+function MSG(t,m){_p({k:'msg',t:t,m:m})}   // 手机聊天：点击逐条弹出        // 解锁成就
 
-var A_HI=15,A_MID=9,B_MID=13,B_TRUE=19,CAUGHT=9;
+var A_HI=18,A_MID=11,B_MID=15,B_TRUE=24,CAUGHT=9;
 var ENDINGS={
  e1:{n:'屋顶的约定',tag:'日常线 · 真爱',hint:'戏剧社线，好感足够并鼓起勇气告白'},
  e2:{n:'最好的搭档',tag:'日常线 · 友情',hint:'戏剧社线，好感中等，或选择"做朋友"'},
  e3:{n:'擦肩而过',tag:'日常线 · 疏远',hint:'戏剧社线，好感偏低'},
  e4:{n:'冰豆浆与樱花',tag:'性转线 · 真爱',hint:'研究会线，{她}留在女生身份，与你相守'},
- e5:{n:'归来的少年',tag:'性转线 · 真爱',hint:'研究会线，集齐材料、变回男生'},
+ e5:{n:'归来的少年',tag:'性转线 · 真爱',hint:'研究会线，至少集齐两件材料、变回男生'},
  e6:{n:'汽水的代价',tag:'性转线 · 遗憾',hint:'研究会线，好感不足'},
  e7:{n:'全员性转日',tag:'搞笑结局',hint:'满月夜让社长用"豪华加强版"'},
  e8:{n:'三千字检讨书',tag:'搞笑结局',hint:'研究会线，把校园搞得太混乱'},
- e9:{n:'晴雨之间',tag:'真结局',hint:'研究会线：共伞、集齐三件材料、高好感，让{他}自己选'}
+ e10:{n:'常记新掌柜',tag:'校外线 · 性转 · 真爱',hint:'豆浆铺线，好感足够，决定不变回去'},
+ e11:{n:'打烊之后',tag:'校外线 · 性转 · 遗憾',hint:'豆浆铺线，好感不足'},
+ e9:{n:'晴雨之间',tag:'真结局',hint:'研究会线：雨天共伞、集齐三件材料、稳住仪式粉笔圈、好感达到 24，再让{他}自己选'}
 };
-if(typeof module!=='undefined'){module.exports={};}
 
 /* ===== 共通线 ===== */
 lab('start');
@@ -729,6 +755,16 @@ C('……知道了，你先去热身。');
 P('要不要我陪你来一场一对一？');
 CYE('hap');
 C('你？行啊。输了替我值三天日。');
+MG('一对一投篮','在粉色区域按下“点击”出手，越准越好！',5);
+IF(function(v){return v.mg>=4},'gy_win');
+CYE('irr');
+C('……手感今天确实不对。你赢了一半，别得意。');
+GO('gy_cont');
+lab('gy_win');
+CYE('sur');
+C('……你赢了？？再来！再来一局！');
+SET(function(v){v.gyWin=1});
+lab('gy_cont');
 CH([
  {t:'放点水，让他赢',f:function(v){v.aff+=0},l:'m1'},
  {t:'认真打，全力以赴',f:function(v){v.aff+=2},l:'m2'},
@@ -795,26 +831,210 @@ N('你走进雨里，回头时，他还站在原地。雨声很大，听不清�
 GO('ra_end');
 lab('ra_end');
 OFF();
+MSG('班级群 · 高二(4)班',[
+ ['李佳瑜','【速报】今天走廊有雨天限定名场面！'],
+ ['赵鸣远','我作证，走廊里的气氛比雨还潮湿'],
+ ['张宁远','小卖部今天雨伞卖断货了'],
+ ['闻一鸣','这是我见过最有舞台感的雨天'],
+ ['C','……谁拉的群'],
+ ['李佳瑜','我！新同学也在群里哦～']
+]);
 
-/* ===== 第三章：社团 ===== */
+/* ===== 第三章：周末小镇（校外） ===== */
+BG('ct_street');
+MU('Playful1');
+CAP('第三章','周末的小镇');
+N('周六。小镇的街口，早市刚散，空气里有烤面包和桂花的味道。');
+N('常一江说要“带你认认路”。你到的时候，他已经靠在路灯杆上了——难得没有睡着。');
+CY('rst','nrm');
+C('……你早到了十分钟。');
+P('你不也是。');
+CYE('shy');
+C('我是被爷爷赶出门的。他说，“去，别在铺子里碍事”。');
+CYE('hap');
+C('规则：今天三个地方，面包房、咖啡馆、公园，选两个。导游费，一杯豆浆。');
+SET(function(v){v.wk=0});
+lab('wk_hub');
+CH([
+ {t:'去面包房',show:function(v){return !v.seen.bake},f:function(v){v.seen.bake=1},l:'w_bake'},
+ {t:'去咖啡馆',show:function(v){return !v.seen.cafe},f:function(v){v.seen.cafe=1},l:'w_cafe'},
+ {t:'去公园',show:function(v){return !v.seen.park},f:function(v){v.seen.park=1},l:'w_park'}
+]);
+
+lab('w_bake');
+OFF();
+BG('ct_bakery');
+MU('Cozy1');
+N('“叮铃”。面包房的门铃一响，满墙的面包还冒着热气。');
+CY('rst','hap');
+C('这家的可颂，我攒了三个月零花钱才敢一次买两个。');
+X('面包房阿姨','哟，一江带朋友来啦！还是老样子？两个可颂，一杯豆浆？');
+CYE('sur');
+C('阿姨，这是同学，同学！别乱想！');
+N('他的耳尖红了一点。阿姨笑得意味深长，又多塞了一个小圆面包。');
+N('收银台前只剩最后一个奶油卷，你们的手同时伸了过去。');
+CH([
+ {t:'让给他：「你先吃，你起得比我早。」',f:function(v){v.aff+=2},l:'wb1'},
+ {t:'掰成两半：「一人一半，公平。」',f:function(v){v.aff+=2;v.bake=1},l:'wb2'},
+ {t:'抢先拿走：「手快有，手慢无。」',f:function(v){v.aff+=0;v.chaos+=1},l:'wb3',rnd:[.3,'wb3x']}
+]);
+lab('wb1');
+CYE('shy');
+C('……谁要你让。');
+C('（小声）下次我请你。');
+GO('wb_end');
+lab('wb2');
+CYE('sur');
+C('……奶油沾到你嘴角了。');
+CYE('shy');
+C('不是！我是说——算了，我什么都没说。');
+GO('wb_end');
+lab('wb3');
+CYE('ann');
+C('你！这是我的预定！');
+CYE('hap');
+C('……行吧，今天你赢。但我记账了。');
+GO('wb_end');
+lab('wb3x');
+N('你抢得太猛，奶油卷“啪”地飞了出去，正好落在店门口的招财猫头上。');
+CYE('sur');
+C('……它现在是店里的新吉祥物了。');
+SET(function(v){v.aff+=1});
+GO('wb_end');
+lab('wb_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<2},'wk_hub');
+GO('wk_night');
+
+lab('w_cafe');
+OFF();
+BG('ct_cafe');
+MU('Playful1');
+N('咖啡馆里放着轻柔的爵士乐。常一江盯着菜单，表情像在读一份判决书。');
+CY('rst','dis');
+C('……全是苦的。有没有不苦的。');
+X('张宁远','（从邻桌探出头）一江？你居然来咖啡馆？！今天太阳打西边出来了？');
+N('张宁远端着一杯焦糖玛奇朵，是常来的“小卖部新品鉴定官”。');
+X('张宁远','我告诉你们，这家的桂花拿铁是隐藏菜单，甜，不苦，适合你这种豆浆党！');
+CYE('sur');
+C('……桂花？');
+N('那个词让你想起了什么，但你说不上来。');
+CH([
+ {t:'点两杯桂花拿铁',f:function(v){v.aff+=2},l:'wc1'},
+ {t:'替他点一杯热豆浆（店里居然有）',f:function(v){v.aff+=2},l:'wc2'},
+ {t:'让张宁远帮忙“鉴定”，顺便蹭一口',f:function(v){v.aff+=1;v.chaos+=1},l:'wc3'}
+]);
+lab('wc1');
+CYE('hap');
+C('……意外地不错。别告诉爷爷，他会觉得我叛变了。');
+GO('wc_end');
+lab('wc2');
+CYE('shy');
+C('你怎么知道我——算了，是这个。就是这个。');
+GO('wc_end');
+lab('wc3');
+X('张宁远','鉴定结果：九分甜，一分咖啡，建议常一江不要独自点单。');
+CYE('irr');
+C('张宁远，你被开除出我的好友列表了。');
+GO('wc_end');
+lab('wc_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<2},'wk_hub');
+GO('wk_night');
+
+lab('w_park');
+OFF();
+BG('ct_park');
+MU('Healing1');
+N('公园的长椅被夕阳晒得暖暖的，湖面上浮着一层碎金。');
+CY('rst','nrm');
+C('……蜗牛。');
+P('哪里？');
+C('花坛边上。我以前说过，有蜗牛。');
+N('你们蹲在花坛边，看一只蜗牛花了五分钟爬过一片叶子。');
+CYE('shy');
+C('我有时候觉得，我也像它。背着一个壳，慢慢爬，哪都没去过。');
+C('铺子没有周末。我从来没去过海边。');
+CH([
+ {t:'「以后我陪你去看海。」',f:function(v){v.aff+=3;v.sea=1},l:'wp1'},
+ {t:'「蜗牛也有它的节奏啦。」',f:function(v){v.aff+=1},l:'wp2'},
+ {t:'递给他一瓶水：「先喝点，别想太多。」',f:function(v){v.aff+=1},l:'wp3'}
+]);
+lab('wp1');
+CYE('sur');
+C('……说话要算话。');
+CYE('shy');
+C('（小声）我记着呢。');
+GO('wp_end');
+lab('wp2');
+CYE('hap');
+C('这句话听起来像鸡汤，但我收下了。');
+GO('wp_end');
+lab('wp3');
+CYE('nrm');
+C('……谢谢。');
+GO('wp_end');
+lab('wp_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<2},'wk_hub');
+GO('wk_night');
+
+lab('wk_night');
+BG('ct_bedroom');
+MU('Healing2');
+N('回到家，天已经黑透了。你把自己摔进被子里，手机屏幕亮了一下。');
+MSG('常一江',[
+ ['C','到家了吗'],
+ ['P','刚到。今天谢谢你当导游'],
+ ['C','……导游费别忘了'],
+ ['C','还有，今天的事，别跟李佳瑜说'],
+ ['P','为什么？'],
+ ['C','她会在班级群里连载的']
+]);
+CH([
+ {t:'回：「晚安，下周一见。」',f:function(v){v.aff+=1},l:'wm1'},
+ {t:'回：「那我只告诉她一半。」',f:function(v){v.aff+=1;v.chaos+=1;v.msg=1},l:'wm2'}
+]);
+lab('wm1');
+MSG('常一江',[['C','……晚安'],['C','（一个豆浆表情）']]);
+GO('wm_end');
+lab('wm2');
+MSG('常一江',[['C','你敢'],['C','（三个感叹号）'],['C','……睡了。别熬夜。']]);
+GO('wm_end');
+lab('wm_end');
+IF(function(v){return v.aff<10},'wk_skip');
+N('手机又亮了一下——是凌晨两点的消息。');
+MSG('常一江',[['C','睡不着'],['C','……我只是想告诉你，今天，是我很久以来最不无聊的一天'],['P','我也是'],['C','（已读，三分钟后）晚安，同桌']]);
+lab('wk_skip');
+N('你盯着屏幕笑了很久，才发现自己的心跳比平时快了一点。');
+OFF();
+
+/* ===== 第四章：社团 ===== */
 BG('01_classroom_day');
 MU('Upbeat2');
-CAP('第三章','社团选择');
+CAP('第四章','社团选择');
 X('胡老师','社团报名明天截止。没有报名的同学，我会"替你们安排"。');
 X('李佳瑜','胡老师上次替人安排，把一个人安排进了合唱团，那人五音不全。');
 CY('sch','nrm');
 C('我选好了：研究会，挂名。');
 C('你呢？陈天睿的戏剧社要排《罗密欧与朱丽叶》，据说是"性别反串版"。');
 C('研究会呢，社长是刘馨桐，咱们班的数学课代表。她热情是真热情，骂人也是真骂人。');
+C('还有第三条路：不加社团，周末来铺子帮工。胡老师说，这个可以算“社会实践”。');
 N('一边是排练厅里的聚光灯，一边是挂着"闲人免进"牌子的神秘社团教室。');
 CH([
  {t:'去戏剧社（校园祭，反串话剧）',f:function(v){v.club='drama'},l:'club_drama'},
- {t:'去超自然现象研究会（听说社长很奇怪……）',f:function(v){v.club='occult'},l:'club_occult'}
+ {t:'去超自然现象研究会（听说社长很奇怪……）',f:function(v){v.club='occult'},l:'club_occult'},
+ {t:'都不加，去常家豆浆铺帮工（校外线）',f:function(v){v.club='soy'},l:'club_soy'}
 ]);
 lab('club_drama');
 GO('A_start');
 lab('club_occult');
 GO('B_start');
+lab('club_soy');
+GO('C_start');
 
 /* ===== A线：戏剧社 · 反串话剧 ===== */
 lab('A_start');
@@ -822,7 +1042,7 @@ ACH('drama');
 OFF();
 BG('09_club_room');
 MU('Funny1');
-CAP('第四章','朱丽叶是谁');
+CAP('第五章','朱丽叶是谁');
 N('戏剧社的活动室堆满了道具：纸糊的城堡、掉毛的假发、一把明显不是剑的擀面杖。');
 N('戏剧社社长兼导演陈天睿，个子才到你肩膀，戴着一顶偏大的贝雷帽，从城堡后面探出头来。');
 X('陈天睿','欢迎欢迎！今年校园祭，我们演《罗密欧与朱丽叶》——性别反串版！');
@@ -891,6 +1111,45 @@ GO('ac_end');
 lab('ac_end');
 OFF();
 
+BG('ct_park');
+MU('Healing1');
+N('校园祭前两天，排练结束后，常一江把你拽出了学校。');
+CY('rst','nrm');
+C('学校里到处是眼睛。公园的长椅，只有鸽子。');
+N('夕阳落在湖面上。他把台本摊在膝盖上，指节捏得发白。');
+CYE('shy');
+C('阳台那场戏，我一直找不到感觉。……你站到长椅上，当一次真正的罗密欧，行吗。');
+CH([
+ {t:'爬上长椅，大声念台词',f:function(v){v.aff+=2;v.chaos+=0},l:'pk1'},
+ {t:'站在原地，轻轻念给他一个人听',f:function(v){v.aff+=3},l:'pk2'},
+ {t:'「你已经演得够好了，别逼自己。」',f:function(v){v.aff+=1},l:'pk3'}
+]);
+lab('pk1');
+N('鸽子被你吓飞了一片。路过的大爷鼓起了掌。');
+CYE('hap');
+C('……丢人。但，有感觉了。');
+GO('pk_end');
+lab('pk2');
+N('你念得很轻，轻得只有风能听见。他低着头，肩膀轻轻颤了一下。');
+CYE('shy');
+C('……就是这个。就是这个感觉。');
+GO('pk_end');
+lab('pk3');
+CYE('irr');
+C('你这人……总是这么会说话。');
+CYE('nrm');
+C('但是，谢谢。');
+GO('pk_end');
+lab('pk_end');
+OFF();
+MSG('戏剧社 · 排练群',[
+ ['陈天睿','【通知】明天彩排，服装已到'],
+ ['闻一鸣','我的奶妈裙子多长？'],
+ ['陈天睿','到脚踝'],
+ ['闻一鸣','我一米八三！！'],
+ ['C','……我的朱丽叶裙子呢'],
+ ['陈天睿','在路上。……别逃']
+]);
 BG('10_school_night');
 MU('Cozy1');
 N('校园祭前一晚，学校空荡荡的，只有活动室还亮着灯。');
@@ -936,7 +1195,7 @@ OFF();
 
 BG('05_gymnasium');
 MU('Upbeat4');
-CAP('第五章','校园祭');
+CAP('第六章','校园祭');
 N('校园祭当天，体育馆座无虚席。幕布后，你的心跳声大得像在打鼓。');
 N('舞台灯亮起。');
 N('"罗密欧"登场。观众席里，李佳瑜举着一块自制的应援牌，上面写着"CP锁死"；赵鸣远和张宁远在旁边负责挥荧光棒。');
@@ -962,40 +1221,58 @@ N('掌声像潮水一样涌来。');
 GO('ap_end');
 lab('ap_end');
 OFF();
+BG('ct_cafe');
+MU('Playful1');
+N('演出成功的晚上，全班把小镇的咖啡馆包了下来。');
+X('李佳瑜','干杯——敬今天的CP锁死！');
+X('赵鸣远','我敬朱丽叶！演得比我背课文还溜！');
+X('张宁远','我敬桂花拿铁，它是今晚唯一的甜！');
+CY('rst','hap');
+C('……你们够了，我还没卸完妆。');
+N('杯子碰来碰去，谁把一杯豆浆递到了你们中间。');
+MG('干杯接力','在粉色区域点击，别让杯子洒了！',4);
+CH([
+ {t:'举杯：「敬这一年的第一个同桌。」',f:function(v){v.aff+=2},l:'pa1'},
+ {t:'偷偷小声说：「今天的你，很帅。」',f:function(v){v.aff+=1},l:'pa2'}
+]);
+lab('pa1');
+CYE('shy');
+C('……肉麻。但是，干杯。');
+GO('pa_end');
+lab('pa2');
+CYE('sur');
+C('……！你这个人，突然袭击是犯规的。');
+GO('pa_end');
+lab('pa_end');
+OFF();
 BG('04_school_rooftop');
 MU('Happy1');
-CAP('第六章','屋顶的约定');
+CAP('第七章','屋顶的约定');
 N('演出结束，夕阳染红了天台。喧闹退去，只剩风声。');
 CY('sch','nrm');
 C('……你怎么也上来了。');
 N('他摘了假发，头发被压得乱糟糟的。');
 C('今天……谢谢你。没有你，我可能早就逃了。');
-IF(function(v){return v.aff>=A_HI},'a_conf');
-IF(function(v){return v.aff>=A_MID},'a_mid');
+IF(function(v){return v.aff>=A_HI||(v.aff>=A_HI-2&&v.mgt>=8)},'a_conf');
+IF(function(v){return v.aff>=A_MID||(v.aff>=A_MID-2&&v.mgt>=8)},'a_mid');
 GO('a_low');
 
 lab('a_conf');
 CYE('shy');
 C('我有话想说。可是……我不太擅长说这种话。');
 CH([
- {t:'「我先说吧。我喜欢你，常一江。」',f:function(v){},l:'a_end1'},
- {t:'「我们是最好的搭档。」',f:function(v){},l:'a_end2'}
+ {t:'「我先说吧。我喜欢你，常一江。」',f:function(v){},l:'a_end1_run'},
+ {t:'「我们是最好的搭档。」',f:function(v){},l:'a_end2_run'}
 ]);
 lab('a_mid');
 CYE('hap');
 C('以后，也一起吃食堂吧。你，是我最好的搭档。');
-GO('a_end2');
+GO('a_end2_run');
 lab('a_low');
 CYE('nrm');
 C('……演出完了。以后，还是好同学。');
-GO('a_end3');
-
-lab('a_end1');
-GO('a_end1_run');
-lab('a_end2');
-GO('a_end2_run');
-lab('a_end3');
 GO('a_end3_run');
+
 
 /* ===== B线：超自然现象研究会 · 性转线 ===== */
 lab('B_start');
@@ -1003,7 +1280,7 @@ ACH('occult');
 OFF();
 BG('09_club_room');
 MU('Mysterious1');
-CAP('第四章','第七号试验品');
+CAP('第五章','第七号试验品');
 N('超自然现象研究会的活动室，窗帘拉得严严实实，桌上摆着水晶球、罗盘，和一只塑料招财猫。');
 N('墙上贴着一张海报：《学院路校园七大不可思议》。');
 X('杨小焜','欢迎！我是研究会唯一的正式会员杨小焜。另一位会员……是挂名的。');
@@ -1065,10 +1342,11 @@ OFF();
 /* ---- 变性后的第一天 ---- */
 BG('07_school_gate_sakura');
 MU('Funny1');
-CAP('第五章','某个早晨');
+CAP('第六章','某个早晨');
 N('第二天清晨，校门口。你比平时早到了十分钟，因为实在放心不下。');
 N('远远地，一个穿着校服的身影走了过来。校服的袖子长得盖住了手，裤脚拖在地上。');
 N('长发垂过了肩膀，头发上别着一枚"X"形的发卡。');
+SET(function(v){v.soda=1});
 TS();
 CY('sch','nrm');
 C('……');
@@ -1105,7 +1383,7 @@ N('常一江默默掏出了学生证，上面是一张剃着板寸的男生照�
 X('保安大爷','……这个是你亲戚？');
 CH([
  {t:'「这是他表妹！来替他送作业的！」',f:function(v){v.chaos+=1;v.cover='cousin'},l:'gg1'},
- {t:'「大爷，这就是常一江本人！」',f:function(v){v.chaos+=2;v.aff+=0},l:'gg2'},
+ {t:'「大爷，这就是常一江本人！」',f:function(v){v.chaos+=2;v.aff+=0},l:'gg2',rnd:[.25,'gg2x']},
  {t:'拉着她就跑',f:function(v){v.chaos+=1;v.aff+=1},l:'gg3'}
 ]);
 lab('gg1');
@@ -1126,6 +1404,13 @@ lab('gg3');
 N('你拉着她的手腕狂奔。她的裤脚拖了一路，扫过了校门口的一整排落叶。');
 CYE('irr');
 C('慢点！！我踩着裤腿了！');
+GO('gg_end');
+lab('gg2x');
+X('保安大爷','……你是常一江？上周翻墙那个？你的眼神我认得！');
+CYE('sur');
+C('……这也行？');
+N('大爷居然破天荒地信了，还多给你们放了半小时的行。');
+SET(function(v){v.aff+=1;v.chaos-=1});
 GO('gg_end');
 lab('gg_end');
 OFF();
@@ -1164,6 +1449,13 @@ X('李佳瑜',function(v){return v.pg=='m'?'（压低声音）你们之前是"�
 CYE('ann');
 C('我听得见。');
 X('李佳瑜','我知道！所以我说得很大声！');
+MSG('班级群 · 李佳瑜',[
+ ['李佳瑜','【速报】常一江今天变成了……！'],
+ ['赵鸣远','前排观众已就位'],
+ ['闻一鸣','求求了，借我体验一天'],
+ ['C','你们都给我闭嘴'],
+ ['李佳瑜','已设为全员禁言（只禁一人）']
+]);
 N('这一天，常一江收到了：七个"你是哪个班的"，五封情书，三个学弟的"学姐好"，和一份李佳瑜的"性转生存指南"。');
 
 BG('05_gymnasium');
@@ -1215,7 +1507,7 @@ OFF();
 /* ---- 校医室 ---- */
 BG('08_infirmary');
 MU('Mysterious1');
-CAP('第六章','不科学的解决方案');
+CAP('第七章','不科学的解决方案');
 N('放学后，你们被刘馨桐"押送"到了校医室。');
 X('林医生','体温正常，血压正常，视力正常，听力正常。');
 X('林医生','……体检报告上，唯一不正常的，是性别栏。');
@@ -1237,10 +1529,57 @@ CYE('nrm');
 C('……算了。去找吧。');
 OFF();
 
+/* ---- 小镇：第一套合身的衣服 ---- */
+BG('ct_street');
+MU('Playful1');
+N('走出校医室，天已擦黑。小镇的路灯一盏盏亮了起来。');
+CY('sch','dis');
+C('……我的裤脚已经被我踩出毛边了。');
+N('她提着过长的袖子，像一只披着被子的猫。');
+P('要不要去买一套合身的衣服？总不能这几天都这么走路。');
+CYE('irr');
+C('……我是男生，我为什么要去买“女生的衣服”。');
+P('你现在穿的是“不合身的衣服”。');
+C('……好像，也对。');
+X('服装店店员','欢迎光临！女生区在左边——哎，需要帮忙吗？');
+CYE('dis');
+C('……我是男生。');
+X('服装店店员','好好好，试衣间在里面，慢慢挑哦～');
+CH([
+ {t:'帮她挑一套舒服的便服',f:function(v){v.aff+=2;v.outfit=1},l:'sh1'},
+ {t:'让她自己挑，你在外面等',f:function(v){v.aff+=1;v.outfit=1},l:'sh2'},
+ {t:'递上店员推荐的“少女系套装”',f:function(v){v.aff+=1;v.chaos+=1;v.outfit=2},l:'sh3'}
+]);
+lab('sh1');
+N('你挑了一件宽松的连帽衫和运动长裤，大小刚好。');
+GO('sh_end');
+lab('sh2');
+N('她在货架间犹豫了很久，最后拎出了一套最朴素的灰色。');
+GO('sh_end');
+lab('sh3');
+N('她盯着那套带蝴蝶结的套装，沉默了十秒。');
+CYE('ann');
+C('……你是不是想被我扣豆浆。');
+N('三分钟后，她还是红着耳朵走进了试衣间。');
+GO('sh_end');
+lab('sh_end');
+N('帘子“刷”地拉开。');
+CY('rst','shy');
+C('……合身了。');
+C('走路……好像，轻了很多。');
+N('路过橱窗的时候，她忽然停下脚步，看着玻璃里的倒影。');
+CYE('nrm');
+C('……这个人，是我吗。');
+P('是你。');
+CYE('hap');
+C('……嗯。看起来，还不赖。');
+N('她没有说“别告诉别人”。你也没有。');
+OFF();
+
 /* ---- 三件材料 ---- */
 BG('04_school_rooftop');
 MU('Healing1');
-CAP('第七章','三件材料');
+CAP('第八章','三件材料');
 N('第一站：天台。清晨的露水悬在水塔的铁栏杆上。');
 CY('sch','nrm');
 C('露水……要怎么收集？');
@@ -1309,7 +1648,7 @@ CH([
  {t:'让常一江来投',f:function(v){v.items++;v.i3=1;v.aff+=1},l:'it3a'},
  {t:'你来投，她负责接球',f:function(v){v.items++;v.i3=1},l:'it3b'},
  {t:'两人一起，手握着球投',f:function(v){v.items++;v.i3=1;v.aff+=2},l:'it3c'},
- {t:'直接把球放进篮筐里',f:function(v){v.chaos+=1},l:'it3d'}
+ {t:'直接把球放进篮筐里',f:function(v){v.chaos+=1},l:'it3d',rnd:[.3,'it3d_ok']}
 ]);
 lab('it3a');
 CYE('hap');
@@ -1334,13 +1673,45 @@ CYE('dis');
 C('……这算作弊吧。');
 N('馨桐后来说："投机取巧，不计入。"');
 GO('it3_end');
+lab('it3d_ok');
+N('馨桐翻了翻记录本，居然点了头：“……创意加分，算。”');
+SET(function(v){v.items++;v.i3=1});
+GO('it3_end');
 lab('it3_end');
 OFF();
 
 /* ---- 满月夜 ---- */
+BG('ct_cafe');
+MU('Mysterious1');
+N('满月前夜，刘馨桐把你们约到小镇咖啡馆，说是“最终风险评估”。');
+X('刘馨桐','我算过了。仪式有三种结果：变回去、留下来……还有第三种，我也不知道。');
+CY('rst','nrm');
+C('第三种是什么？');
+X('刘馨桐','数据不足。');
+MSG('研究会群 · 刘馨桐',[
+ ['刘馨桐','明晚八点操场集合，带齐材料'],
+ ['杨小焜','我带手电和笔记本'],
+ ['C','我带豆浆'],
+ ['杨小焜','仪式不允许带饮料！'],
+ ['C','那我带两杯']
+]);
+CH([
+ {t:'「不管结果怎样，我都在。」',f:function(v){v.aff+=2},l:'pb1'},
+ {t:'「我想让你自己决定。」',f:function(v){v.aff+=1},l:'pb2'}
+]);
+lab('pb1');
+CYE('shy');
+C('……嗯。这句，我记着。');
+GO('pb_end');
+lab('pb2');
+CYE('nrm');
+C('……好。我会好好想。');
+GO('pb_end');
+lab('pb_end');
+OFF();
 BG('10_school_night');
 MU('Mysterious1');
-CAP('第八章','满月之夜');
+CAP('第九章','满月之夜');
 N('满月当空。校门早已关闭，铁门上挂着一把沉甸甸的锁。');
 CY('sch','nrm');
 C('怎么进去？');
@@ -1391,6 +1762,15 @@ GO('e7_start');
 
 lab('ri_std');
 N('馨桐念完咒语（其实是一段混杂着化学方程式的顺口溜），圆圈里的粉笔线开始发光。');
+MG('稳住粉笔圈','光点扫过粉色区域时按下“点击”，稳住咒文！',5);
+IF(function(v){return v.mg>=4},'rt_ok');
+N('粉笔线闪了几下，几乎熄灭。你们的手都在抖。');
+SET(function(v){v.chaos+=1});
+GO('rt_c');
+lab('rt_ok');
+N('粉笔线稳稳地亮着，像被谁托住了。仪式的“容错”变大了。');
+SET(function(v){v.stable=1});
+lab('rt_c');
 CYE('nrm');
 C('……要决定了吗。');
 N('她站在圆心，月光把她的影子拉得很长。');
@@ -1418,10 +1798,215 @@ IF(function(v){return v.aff>=B_MID},'e4_start');
 GO('e6_start');
 
 lab('dc_ask');
-IF(function(v){return v.aff>=B_TRUE&&v.items>=3&&v.rain==1},'e9_start');
+IF(function(v){return v.aff>=B_TRUE&&v.items>=3&&v.rain==1&&v.stable==1},'e9_start');
 IF(function(v){return v.aff>=B_MID&&v.items>=2},'e5_start');
 IF(function(v){return v.aff>=B_MID},'e4_start');
 GO('e6_start');
+
+/* ===== C线：常家豆浆铺 · 校外线（性转） ===== */
+lab('C_start');
+ACH('shop');
+OFF();
+BG('ct_street');
+MU('Healing1');
+CAP('第五章','凌晨四点');
+N('周六，凌晨四点二十。小镇还没醒，街角的灯却亮着。');
+N('常家豆浆铺的卷帘门半开，里面飘出一股滚烫的豆香。');
+CY('rst','nrm');
+C('……你真的来了。');
+P('不是说好了吗，社会实践。');
+CYE('hap');
+C('来，围裙。别碰那口大锅，那是爷爷的命。');
+X('常爷爷','小同学，会磨豆子吗？不会？那正好，一江，教人家！');
+N('磨盘一圈一圈地转。你扶着磨柄，他往里添豆，节奏稍微一乱，豆浆就溅了你一脸。');
+MG('磨豆浆','跟着磨盘的节奏，在粉色区域点击！',5);
+IF(function(v){return v.mg<4},'gr_c');
+X('常爷爷','好手艺！这孩子，有天赋！');
+SET(function(v){v.aff+=1;v.grind=1});
+lab('gr_c');
+CH([
+ {t:'跟着他的节奏，慢慢来',f:function(v){v.aff+=2},l:'cs1'},
+ {t:'偷偷加快，想显得很能干',f:function(v){v.aff+=1;v.chaos+=1},l:'cs2'},
+ {t:'边磨边问他小时候的事',f:function(v){v.aff+=2},l:'cs3'}
+]);
+lab('cs1');
+CYE('shy');
+C('……你学得比我当年快。我第一天，把整桶豆子打翻了。');
+GO('cs_end');
+lab('cs2');
+N('磨盘“咣”地卡住，豆浆喷了你们两个一脸。');
+CYE('ann');
+C('说了慢点！！');
+CYE('hap');
+C('……算了，你现在和我一个颜色了。');
+GO('cs_end');
+lab('cs3');
+CYE('shy');
+C('小时候，我踩着板凳磨豆子，爷爷说，哪天我够得着灶台，就能当掌柜。');
+C('现在够得着了，反而不想当了。……不对，我什么都没说。');
+GO('cs_end');
+lab('cs_end');
+N('天蒙蒙亮，第一批客人推门进来。你们并排站在柜台后面，围裙的带子系成了同一个结。');
+OFF();
+BG('ct_cafe');
+MU('Playful1');
+N('下午，铺子里来了一位不速之客。');
+X('刘馨桐','我是研究会社长刘馨桐！为了经费，我来做“桂花味特色产品”的跨界合作！');
+X('刘馨桐','这是我的第七号……不，第八号试验品，桂花糖浆。绝对安全！（小声）理论上。');
+CY('rst','dis');
+C('社长，你上次说“绝对安全”，我变成了女生。');
+P('……上次？');
+C('……我是说，你上次说那句话，我就觉得不安全。');
+X('常爷爷','桂花味豆浆！好主意，一江，试试！');
+CH([
+ {t:'拦住他：「别，社长的东西不能喝！」',f:function(v){v.aff+=1},l:'cf1'},
+ {t:'陪他一起尝一口，有难同当',f:function(v){v.aff+=3;v.chaos+=1},l:'cf2'},
+ {t:'让常爷爷先尝',f:function(v){v.chaos+=2},l:'cf3'}
+]);
+lab('cf1');
+CYE('irr');
+C('你比我清醒。……可惜，爷爷已经倒进锅里了。');
+GO('cf_end');
+lab('cf2');
+CYE('shy');
+C('……你这个人，真是的。');
+N('杯子碰了一下。桂花香从杯口漫出来，甜得有点不对劲。');
+GO('cf_end');
+lab('cf3');
+X('常爷爷','好喝！！再来一碗！');
+N('常爷爷一口气喝了三碗，红光满面，精神抖擞，什么事也没有。');
+CYE('dis');
+C('……所以，问题不在糖浆，在我。');
+GO('cf_end');
+lab('cf_end');
+SET(function(v){v.soda=1});
+OFF();
+BG('ct_bedroom');
+MU('Mysterious1');
+N('那晚，你收到一条没头没尾的消息。');
+MSG('常一江',[
+ ['C','睡了吗'],
+ ['P','没。怎么了'],
+ ['C','我嗓子有点怪。像含着一颗糖'],
+ ['C','……算了，明天早起磨豆子，晚安']
+]);
+N('你盯着屏幕，隐隐有种不祥的预感。');
+OFF();
+
+BG('ct_street');
+MU('Funny1');
+CAP('第六章','新掌柜');
+N('周日凌晨，你又一次提前赶到铺子。卷帘门拉开，一个穿着大号围裙的身影扶着门框。');
+TS();
+CY('rst','nrm');
+C('……爷爷说，围裙是我的，不用换。');
+C('他还说，“丫头”这个称呼，他等了十七年。');
+P('……你爷爷的接受度，永远高于所有人的预期。');
+CYE('irr');
+C('他已经把“常记豆浆·新掌柜”的牌子写好了。');
+N('开张不到一小时，整条街的阿姨都知道了。');
+X('隔壁阿姨','哎呀，一江变小姑娘啦！来，多吃点，姨给你加蛋！');
+X('张宁远','（路过）我的天，我今天的第一单是见证奇迹！我要拍照！');
+CYE('ann');
+C('敢拍，我就让你一个月吃不到豆浆。');
+MSG('班级群 · 李佳瑜',[
+ ['C','【紧急通知】常一江在豆浆铺变身！！'],
+ ['C','【附图】围裙，小马尾，耳尖红'],
+ ['P','……你怎么拍到的'],
+ ['C','我在小镇到处都有眼线😎']
+]);
+CH([
+ {t:'帮她挡住镜头：「今天不营业拍摄！」',f:function(v){v.aff+=2},l:'cn1'},
+ {t:'配合李佳瑜，给她摆个营业姿势',f:function(v){v.aff+=1;v.chaos+=1},l:'cn2'},
+ {t:'不插手，让她自己处理',f:function(v){v.aff+=1},l:'cn3'}
+]);
+lab('cn1');
+CYE('shy');
+C('……谢了。下次的豆浆，加蛋。');
+GO('cn_end');
+lab('cn2');
+CYE('irr');
+C('你们两个，联手欺负我是吧。');
+CYE('hap');
+C('……不过，照片拍得还行。别发。');
+GO('cn_end');
+lab('cn3');
+CYE('nrm');
+C('……行。我自己来。');
+N('她深吸一口气，对着镜头比了个很僵硬的“耶”。你憋笑憋了整整一个下午。');
+GO('cn_end');
+lab('cn_end');
+OFF();
+
+BG('ct_station');
+MU('Cozy1');
+CAP('第七章','站台上的黄豆');
+N('每周日清晨，铺子要去小镇货运站台，接新到的一批黄豆。');
+N('晨光铺满空荡荡的站台。她推着小板车，你扛着麻袋，两个人的影子拖得很长。');
+CY('rst','nrm');
+C('以前我一个人来，听着火车从远处开过来，觉得这个站台大得吓人。');
+C('……现在，有人陪着，反而安静了。');
+N('远处，列车慢慢进站，鸣笛声拖得很长。');
+CYE('shy');
+C('我有时候会想，这个“我”，是我吗。');
+C('我是一江，也是丫头。是常记的孙子，也是新掌柜。');
+CH([
+ {t:'「你是你。不管是什么样子。」',f:function(v){v.aff+=3},l:'cw1'},
+ {t:'「那就两个都当。我陪着你。」',f:function(v){v.aff+=3},l:'cw2'},
+ {t:'递给她一杯热豆浆，什么也不说',f:function(v){v.aff+=2},l:'cw3'}
+]);
+lab('cw1');
+CYE('sur');
+C('……你怎么每次都，说得这么直白。');
+GO('cw_end');
+lab('cw2');
+CYE('shy');
+C('……好。那我答应你，先不急着做决定。');
+GO('cw_end');
+lab('cw3');
+CYE('hap');
+C('……这杯，是我做的吧。味道果然不一样。');
+GO('cw_end');
+lab('cw_end');
+IF(function(v){return v.aff<12},'cw_skip');
+N('她没有松开你的手，直到站台上的列车彻底远去。');
+lab('cw_skip');
+N('火车缓缓离站。晨光里，她把黄豆袋稳稳地码上小板车。');
+OFF();
+
+BG('ct_beach');
+MU('Healing2');
+CAP('第八章','看海');
+N('爷爷把铺子的钥匙塞进她手里，说：“歇一天，去看看海。”');
+N('夏天的尾巴，海风带着咸味。她赤着脚站在浪边，裙摆被吹得鼓起来。');
+CY('rst','hap');
+C('……海这么大。比我想的还大。');
+C('原来，豆浆杯装不下的东西，是真的存在的。');
+N('你站在她身边，浪花一次次漫过脚踝。');
+MG('打水漂','在粉色区域点击，让石头多跳几下！',5);
+CYE('shy');
+C('我想了很久。……要不要找社长，把这一切变回去。');
+C('可是，现在的我，站在这里，看海，看你。这样好像，也不坏。');
+CH([
+ {t:'「不管你是什么样子，我喜欢你。」',f:function(v){v.aff+=4},l:'cb1'},
+ {t:'「不着急，我们可以慢慢想。」',f:function(v){v.aff+=2},l:'cb2'},
+ {t:'牵起她的手，什么也不说',f:function(v){v.aff+=3},l:'cb3'}
+]);
+lab('cb1');
+CYE('sur');
+C('……你、你这个人，怎么在海边说这种话。');
+GO('cb_end');
+lab('cb2');
+CYE('nrm');
+C('……嗯。慢慢来。');
+GO('cb_end');
+lab('cb3');
+CYE('shy');
+C('……手，是凉的。……我的也是。');
+GO('cb_end');
+lab('cb_end');
+IF(function(v){return v.aff>=B_MID||(v.aff>=B_MID-2&&v.mgt>=8)},'e10_start');
+GO('e11_start');
 
 /* ===== 结局 ===== */
 
@@ -1447,6 +2032,15 @@ N('铺子里，多了一条围裙，一杯总是比别人多加糖的冰豆浆�
 CY('rst','hap');
 C('今天的豆浆，要加糖吗。');
 N('你笑着点了点头。');
+IF(function(v){return v.sea!=1},'e1_fin');
+OFF();
+BG('ct_beach');
+MU('Healing2');
+N('夏天，你们真的去了海边。他把鞋子拎在手里，在浪里踩出一串歪歪扭扭的脚印。');
+CY('rst','hap');
+C('……这就是海。比豆浆杯大一点。');
+N('你笑出了声。他没有反驳，只是悄悄把手伸了过来。');
+lab('e1_fin');
 END('e1');
 
 /* --- e2 最好的搭档 --- */
@@ -1518,6 +2112,15 @@ CYE('hap');
 C('……这话，别让他听见。');
 N('发卡在阳光下闪了一下。她不再试图拔下它。');
 N('铺子里，新挂了一块小木牌："常记豆浆，今日特供：樱花味。"');
+IF(function(v){return v.sea!=1},'e4_fin');
+OFF();
+BG('ct_beach');
+MU('Healing2');
+N('夏天，她带你去了海边。她赤着脚站在浪里，裙摆被风吹得鼓鼓的。');
+CY('rst','shy');
+C('……第一次看海。第一次，穿裙子来看海。');
+N('她回过头，笑得很亮。你想，这一路的“不科学”，原来都是为了这一刻。');
+lab('e4_fin');
 END('e4');
 
 /* --- e5 归来的少年 --- */
@@ -1551,6 +2154,15 @@ CYE('hap');
 C('……不过，我也一样。');
 N('保安大爷在传达室里，默默地咳嗽了一声，把头转向了窗外。');
 N('樱花落在你们的肩上。这一年，终于不再无聊了。');
+IF(function(v){return v.sea!=1},'e5_fin');
+OFF();
+BG('ct_beach');
+MU('Healing2');
+N('暑假，你们去了海边。他在沙滩上一个人投了一个根本没有篮筐的三分球。');
+CY('rst','hap');
+C('进了！……你别笑，这是想象的。');
+N('海风把他的衣角吹起来，像一只终于飞出壳的蜗牛。');
+lab('e5_fin');
 END('e5');
 
 /* --- e6 汽水的代价 --- */
@@ -1648,6 +2260,48 @@ C('……算了，没有。');
 N('这份检讨书，后来被教导主任挂在了荣誉墙上，标题是《反面教材》。');
 END('e8');
 
+/* --- e10 常记新掌柜 --- */
+lab('e10_start');
+OFF();
+BG('ct_beach');
+MU('Happy1');
+CY('rst','shy');
+C('……我想好了。我先不变回去。');
+C('不是因为不敢，是因为，我想以现在的样子，把想做的事做完。');
+P('比如？');
+CYE('hap');
+C('比如，把常记豆浆，开成第二家分店。再比如，每年夏天，来这里看海。');
+CYE('shy');
+C('……和你。');
+OFF();
+BG('ct_street');
+N('后来，小镇的街角，多了一块新木牌：“常记豆浆·分店，掌柜：常一江”。');
+N('小马尾的新掌柜在柜台后，每天都被阿姨们塞满一手的鸡蛋。');
+N('她说，那是这座小镇给她的“待遇”。');
+CY('rst','hap');
+C('今天的豆浆，加糖。……你的，永远加糖。');
+END('e10');
+
+/* --- e11 打烊之后 --- */
+lab('e11_start');
+OFF();
+BG('ct_beach');
+MU('Melancholy1');
+CY('rst','nrm');
+C('……谢谢你陪我看海。');
+C('但是，我还没想清楚，我想成为什么样的人。');
+P('我可以等。');
+CYE('cry');
+C('……我不想，让你一直等一个答案。');
+N('海浪退去，她松开了你的手，转身走向车站的方向。');
+OFF();
+BG('ct_street');
+MU('Cozy1');
+N('后来，豆浆铺依旧每天凌晨四点开门。');
+N('只是你的柜台位置，多了一杯总是在你来之前就备好的，加了糖的豆浆。');
+N('没有署名。你每次喝，都知道是谁。');
+END('e11');
+
 /* --- e9 晴雨之间 --- */
 lab('e9_start');
 BG('10_school_night');
@@ -1722,8 +2376,8 @@ var TRK_ZH={Upbeat1:'明快日常一',Upbeat2:'明快日常二',Upbeat3:'活力'
 /* 老存档里存的是 1-10 的曲号，读档时按当时的曲意映射到新曲目 */
 var OLD_MAP={1:'Upbeat1',2:'Healing1',3:'Healing2',4:'Melancholy1',5:'Happy1',6:'Mysterious1',7:'Cozy1',8:'Melancholy2',9:'Happy1',10:'Melancholy2'};
 /* 结局卡上播放的曲子 */
-var END_BGM={e1:'Happy1',e2:'Cozy1',e3:'Melancholy2',e4:'Happy1',e5:'Happy1',e6:'Melancholy2',e7:'Funny1',e8:'Funny1',e9:'Happy1'};
-var SAVE_VER=3;
+var END_BGM={e1:'Happy1',e2:'Cozy1',e3:'Melancholy2',e4:'Happy1',e5:'Happy1',e6:'Melancholy2',e7:'Funny1',e8:'Funny1',e9:'Happy1',e10:'Happy1',e11:'Melancholy1'};
+var SAVE_VER=9;
 function img(n){if(n==='tsall')return 'assets/tsall.png';return ASSETS&&ASSETS[n]?ASSETS[n]:'assets/'+n+'.webp'}
 var IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 
@@ -1810,7 +2464,7 @@ function playBgm(n){
   if(aud){fadeOut(aud);aud=null}
   var urls=trackUrls(n),k=0;
   var a=new Audio();a.loop=true;a.volume=0;a.preload='auto';
-  a.onerror=function(){k++;if(k<urls.length){a.src=encodeURI(urls[k]);a.load();tryPlay(a)}else {$('nowp').textContent=n+'（缺失）'}};
+  a.onerror=function(){k++;if(k<urls.length){a.src=encodeURI(urls[k]);a.load();tryPlay(a)}else {$('nowp').textContent=n+'（缺失）';console.warn('BGM missing:',urls)}};
   a.src=encodeURI(urls[0]);
   aud=a;tryPlay(a);
   var s=setInterval(function(){if(aud!==a){clearInterval(s);return}var t=tvol();a.volume=Math.min(t,a.volume+.04);if(a.volume>=t)clearInterval(s)},80);
@@ -1875,7 +2529,8 @@ function showCy(){
   if(!wasOn){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
   s.classList.add('on');
 }
-function toast(t,c){
+var tLast={};
+function toast(t,c){var nw=Date.now();if(tLast[t]&&nw-tLast[t]<3000)return;tLast[t]=nw;
   var d=document.createElement('div');d.className='tt'+(c?' ch2':'');d.textContent=t;$('toast').appendChild(d);
   setTimeout(function(){d.remove()},2300);
 }
@@ -1886,8 +2541,8 @@ function fx(n){
 function big(t,ms,cb){$('bigt').textContent=t;var b=$('big');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(function(){b.classList.remove('on');cb&&cb()},ms)}
 
 /* ---------- 好感度 ---------- */
-var AFF_MAX=22,CH_MAX=15;
-var LV=[[0,'刚认识的同桌','{他}只知道，你是坐在旁边的新同学。'],[5,'熟悉的同桌','{他}会把吸管没碰过的那头分给你了。'],[9,'朋友','遇到麻烦，{他}会第一个想到你。'],[13,'最好的搭档','你们之间，已经不需要太多解释。'],[15,'心动','{他}看你的时候，耳尖会悄悄变红。'],[19,'非你不可','这一年里，你是{他}最重要的人。']];
+var AFF_MAX=28,CH_MAX=15;
+var LV=[[0,'刚认识的同桌','{他}只知道，你是坐在旁边的新同学。'],[6,'熟悉的同桌','{他}会把吸管没碰过的那头分给你了。'],[11,'朋友','遇到麻烦，{他}会第一个想到你。'],[15,'最好的搭档','你们之间，已经不需要太多解释。'],[18,'心动','{他}看你的时候，耳尖会悄悄变红。'],[22,'非你不可','这一年里，你是{他}最重要的人。']];
 function lvOf(a){var r=LV[0];LV.forEach(function(l){if(a>=l[0])r=l});return r}
 function updHud(){
   var on=inGame&&settings.hud==1&&!hidden&&V&&V.aff!=null;
@@ -1910,8 +2565,11 @@ var MEMS=[
   {k:function(v){return v.rain==1},n:'同一把伞'},
   {k:function(v){return v.club==='drama'},n:'罗密欧与朱丽叶'},
   {k:function(v){return v.improv==1},n:'台本外的那句话'},
-  {k:function(v){return v.club==='occult'},n:'桂花味的汽水'},
-  {k:function(v){return v.choice==='ask'},n:'“我想听你自己的想法”'}
+  {k:function(v){return v.soda==1},n:'桂花味的汽水'},
+  {k:function(v){return v.bake==1},n:'分成两半的奶油卷'},
+  {k:function(v){return v.sea==1},n:'去看海的约定'},
+  {k:function(v){return v.outfit>0},n:'第一套合身的衣服'},
+  {k:function(v){return v.choice==='ask'&&v.aff>=B_MID},n:'“我想听你自己的想法”'}
 ];
 function openAff(){
   if(!inGame)return;
@@ -1922,6 +2580,7 @@ function openAff(){
   $('affl').textContent=l[1];$('affd').textContent=tok(l[2]);
   var nx=LV.filter(function(x){return x[0]>a})[0];
   if(nx)$('affd').textContent+='（再 +'+(nx[0]-a)+' 达到「'+nx[1]+'」）';
+  $('affd').textContent+='　默契 '+(V.mgt||0)+'（小游戏越准越高，默契≥8 能在关键处补足好感）';
   var B=V.club==='occult';$('affB').style.display=B?'':'none';
   if(B){
     var c=V.chaos||0,cb=$('chbar');
@@ -1933,7 +2592,7 @@ function openAff(){
   }
   var m=$('mems');m.innerHTML='';
   MEMS.forEach(function(x){var d=document.createElement('span'),ok=x.k(V);d.className='chip'+(ok?' ok':'');d.textContent=ok?x.n:'？？？';m.appendChild(d)});
-  $('affi').src=img(sprName(V.sex||'b',cur.cy.o||'sch',a>=13?'shy':a>=5?'hap':'nrm'));
+  $('affi').src=img(sprName(V.sex||'b',cur.cy.o||'sch',a>=15?'shy':a>=6?'hap':'nrm'));
   openScr('affp');
 }
 
@@ -1951,14 +2610,16 @@ var ACHS=[
  {id:'hands',n:'手握手的投篮',d:'和{他}一起投进第一个球',h:1},
  {id:'caught',n:'被抓现行',d:'把校园搞得太乱，被教导主任逮住',h:1},
  {id:'boom',n:'豪华加强版',d:'选择社长没测试过的那一版',h:1},
- {id:'aff15',n:'心动信号',d:'好感度达到 15'},
- {id:'aff22',n:'满格的心',d:'好感度达到上限 22'},
+ {id:'aff15',n:'心动信号',d:'好感度达到 18'},
+ {id:'aff22',n:'满格的心',d:'好感度达到上限 28'},
+ {id:'shop',n:'凌晨四点的学徒',d:'加入常家豆浆铺的校外线'},
+ {id:'routeC',n:'豆浆铺的掌柜们',d:'达成校外线的全部 2 个结局'},
  {id:'save',n:'时间旅行者',d:'第一次手动存档'},
  {id:'first',n:'故事的一种结局',d:'达成任意一个结局'},
  {id:'true',n:'晴雨之间',d:'达成真结局'},
  {id:'routeA',n:'戏剧社毕业生',d:'达成日常线的全部 3 个结局'},
  {id:'routeB',n:'研究会毕业生',d:'达成性转线的全部 6 个结局'},
- {id:'all',n:'学院路物语',d:'达成全部 9 个结局'}
+ {id:'all',n:'学院路物语',d:'达成全部 11 个结局'}
 ];
 function achGot(){return jget('xyl_ach',{})}
 function unlock(id){
@@ -1968,7 +2629,7 @@ function unlock(id){
   var d=document.createElement('div');d.className='tt ach';d.innerHTML='<em>🏆 成就解锁</em><span></span>';d.lastChild.textContent=a.n;$('toast').appendChild(d);
   setTimeout(function(){d.remove()},3300);
 }
-function checkStat(){if(!inGame)return;if(V.aff>=15)unlock('aff15');if(V.aff>=AFF_MAX)unlock('aff22')}
+function checkStat(){if(!inGame)return;if(V.aff>=18)unlock('aff15');if(V.aff>=AFF_MAX)unlock('aff22')}
 function openAch(){
   var g=achGot(),n=0,box=$('achg');box.innerHTML='';
   ACHS.forEach(function(a){
@@ -2029,6 +2690,7 @@ function adv(){
   if(typing){doneTyping();return}
   if(waiting==='say'){waiting=null;run()}
   else if(waiting==='cap'){endCap()}
+  else if(waiting==='msg'&&$('ph').onclick){$('ph').onclick({stopPropagation:function(){}})}
 }
 
 /* ---------- 引擎 ---------- */
@@ -2065,22 +2727,55 @@ function run(){
         busy=true;fx('flash');fx('shake');big('变回！',1800,null);
         setTimeout(function(){V.sex='b';showCy()},520);
         setTimeout(function(){busy=false;run()},1900);return;
+      case 'msg':showMsg(c);return;
+      case 'mg':showMg(c);return;
       case 'choice':showChoice(c);return;
       case 'end':showEnd(c.id);return;
     }
   }
 }
+var mgT=null;
+function showMg(c){
+  waiting='mg';stopSkip();auto=false;$('mAuto').classList.remove('act');clearInterval(mgT);
+  $('box').classList.remove('on');$('menu').classList.remove('on');$('spr').classList.remove('on');
+  var el=$('mg'),m=$('mgm'),z=$('mgz'),R=c.n||5,hits=0,rd=0,pos=0,dir=1,zl=0,zw=24,sp=settings.motion==0?.7:1.3,lock=false;
+  $('mgt').textContent=c.t;$('mgh').textContent=c.h;
+  function nz(){zl=8+Math.random()*(84-zw);z.style.left=zl+'%';z.style.width=zw+'%'}
+  function info(t){$('mgs').textContent=t}
+  function fin(){clearInterval(mgT);V.mg=hits;V.mgt=(V.mgt||0)+hits;var bo=hits>=R-1?3:hits>=3?2:hits>=2?1:0;if(bo){var a0=V.aff,k0=V.chaos;V.aff+=bo;diff(a0,k0)}info(hits>=R-1?'完美！':hits>=2?'不错！':'下次加油～');
+    setTimeout(function(){el.classList.remove('on');waiting=null;logs.push({n:'',t:'🎮 '+c.t+'：'+hits+'/'+R,c:1});run()},900)}
+  function hit(){if(lock)return;var ok=pos>=zl&&pos<=zl+zw;if(ok)hits++;rd++;info((ok?'命中！':'偏了…')+'　'+rd+'/'+R);
+    if(rd>=R){lock=true;fin();return}zw=Math.max(12,zw-2);sp+=.22;nz()}
+  $('mgbtn').onclick=function(e){e.stopPropagation();hit()};
+  $('mgsk').onclick=function(e){e.stopPropagation();if(lock)return;lock=true;hits=Math.ceil(R/2);fin()};
+  nz();info('准备好了吗？　0/'+R);el.classList.add('on');
+  mgT=setInterval(function(){pos+=dir*sp;if(pos>=98){pos=98;dir=-1}if(pos<=0){pos=0;dir=1}m.style.left=pos+'%'},16);
+}
+function showMsg(c){
+  waiting='msg';stopSkip();auto=false;$('mAuto').classList.remove('act');
+  $('box').classList.remove('on');$('menu').classList.remove('on');$('spr').classList.remove('on');
+  var m=$('phm'),k=0;m.innerHTML='';$('pht').textContent=c.t;$('ph').classList.add('on');
+  function nxt(){
+    if(k>=c.m.length){$('ph').classList.remove('on');$('ph').onclick=null;waiting=null;run();return}
+    var x=c.m[k++],d=document.createElement('div'),me=x[0]==='P',tx=(x[0]!=='P'&&x[0]!=='C'?x[0]+'：':'')+tok(x[1]);
+    d.className='bb '+(me?'r':'l');d.textContent=tx;m.appendChild(d);
+    while(m.scrollHeight>m.clientHeight&&m.children.length>1)m.removeChild(m.firstChild);
+    logs.push({n:me?(V.pn||'你'):'常一江',t:'📱 '+tx});
+  }
+  $('ph').onclick=function(e){e.stopPropagation();nxt()};nxt();
+}
 function showChoice(c){
+  if(!V.dice&&c.opts.some(function(o){return o.rnd})){V.dice=1;setTimeout(function(){toast('🎲 带骰子的选项，有小概率触发意外',1)},400)}
   waiting='choice';var box=$('chs');box.innerHTML='';
   if(settings.keepMode!=1){stopSkip();auto=false;$('mAuto').classList.remove('act')}
   c.opts.filter(function(o){return !o.show||o.show(V)}).forEach(function(o){
-    var b=document.createElement('button');b.className='ch';b.textContent=tok(o.t);
+    var b=document.createElement('button');b.className='ch';b.textContent=tok(o.t)+(o.rnd?' 🎲':'');
     b.onclick=function(e){
       e.stopPropagation();
       box.classList.remove('on');waiting=null;
       logs.push({n:'',t:'▶ '+tok(o.t),c:1});
       var a=V.aff,k=V.chaos;if(o.f)o.f(V);diff(a,k);
-      cur.i=L[o.l];run();
+      var tg=o.l;if(o.rnd&&Math.random()<o.rnd[0]){tg=o.rnd[1];toast('🎲 意外发生了！',1)}cur.i=L[tg];run();
     };
     box.appendChild(b);
   });
@@ -2104,6 +2799,7 @@ function showEnd(id){
   if(id==='e9')unlock('true');
   if(got.e1&&got.e2&&got.e3)unlock('routeA');
   if(['e4','e5','e6','e7','e8','e9'].every(function(k){return got[k]}))unlock('routeB');
+  if(got.e10&&got.e11)unlock('routeC');
   if(n===T)unlock('all');
 }
 
@@ -2115,14 +2811,14 @@ function closeScr(id){$(id).classList.remove('on');if(id==='set')stopPreview();s
 function hideScr(){PANELS.forEach(function(i){$(i).classList.remove('on')});$('qm').classList.remove('on');stopPreview()}
 
 /* ---------- 存档 ---------- */
-function snapshot(){return JSON.stringify({ver:SAVE_VER,i:cur.i,V:V,bg:cur.bg,bgm:cur.bgm,cy:cur.cy,label:cur.lbl||'序章',time:Date.now()})}
+function snapshot(){return JSON.stringify({ver:SAVE_VER,i:cur.i,V:V,bg:cur.bg,bgm:cur.bgm,cy:cur.cy,label:cur.lbl||'序章',logs:logs.slice(-50),time:Date.now()})}
 function autoSave(){if(inGame)lset('xyl_auto',snapshot())}
 function validSave(raw){try{var d=JSON.parse(raw);return d&&d.ver===SAVE_VER?d:null}catch(e){return null}}
 function restore(raw){
-  var d=validSave(raw);if(!d)return;
+  var d=validSave(raw);if(!d)return;if(d.logs)logs=d.logs;
   V=d.V;cur.i=d.i;cur.cy=d.cy;cur.bgm=d.bgm;cur.lbl=d.label;
   hideScr();$('title').classList.remove('on');$('endc').classList.remove('on');$('chs').classList.remove('on');$('cap').classList.remove('on');
-  inGame=true;waiting=null;busy=false;logs=[];hidden=false;$('box').style.visibility='';$('menu').style.visibility='';
+  inGame=true;waiting=null;busy=false;logs=d.logs||[];hidden=false;$('box').style.visibility='';$('menu').style.visibility='';
   setBg(d.bg,true);showCy();if(d.bgm){audN='';playBgm(normTrk(d.bgm))}
   updHud();run();
 }
@@ -2175,7 +2871,7 @@ function refreshTitle(){
 function toTitle(){
   inGame=false;waiting=null;busy=false;stopSkip();auto=false;$('mAuto').classList.remove('act');clearTimeout(autoT);clearInterval(tmr);
   hidden=false;$('box').style.visibility='';$('menu').style.visibility='';
-  hideScr();$('endc').classList.remove('on');$('box').classList.remove('on');$('menu').classList.remove('on');$('chs').classList.remove('on');$('cap').classList.remove('on');$('spr').classList.remove('on');$('hud').classList.remove('on');
+  clearInterval(mgT);$('mg').classList.remove('on');hideScr();$('ph').classList.remove('on');$('endc').classList.remove('on');$('box').classList.remove('on');$('menu').classList.remove('on');$('chs').classList.remove('on');$('cap').classList.remove('on');$('spr').classList.remove('on');$('hud').classList.remove('on');
   setBg('07_school_gate_sakura');$('title').classList.add('on');refreshTitle();
   if(aud){fadeOut(aud);aud=null;audN=''}
   playBgm('Healing2');
