@@ -84,7 +84,7 @@ C('……别告诉别人。被人知道，会被当成卖惨的。');
 SET(function(v){v.stall=1});
 ACH('secret');
 CH([
- {t:'「我不会说的。其实，很酷啊。」',f:function(v){v.aff+=3},l:'r1'},
+ {t:'「我不会说的。其实，很酷啊。」',f:function(v){v.aff+=3},l:'r1',lt:[[-99,'af_r1_lo'],[7,'r1'],[16,'af_r1_hi']]},
  {t:'「那你更应该请假休息吧？」',f:function(v){v.aff+=1},l:'r2'},
  {t:'「难怪你那么能睡。」',f:function(v){HURT(v,2);v.chaos+=0},l:'r3'},
  {t:'「卖惨？……你不用这样博同情。」',f:function(v){HURT(v,3);},l:'r_n'}
@@ -264,7 +264,7 @@ CY('sch','nrm');
 C('……没带伞。');
 N('{他}站在走廊尽头，望着雨幕发呆。你书包里，恰好有一把折叠伞。');
 CH([
- {t:'「一起走吧，我伞够大。」',f:function(v){v.aff+=3;v.rain=1},l:'ra1'},
+ {t:'「一起走吧，我伞够大。」',f:function(v){v.aff+=3;v.rain=1},l:'ra1',lt:[[-99,'af_ra1_lo'],[8,'ra1'],[20,'af_ra1_hi']]},
  {t:'把伞塞给他，自己冲进雨里',f:function(v){v.aff+=3;v.rain=1},l:'ra2'},
  {t:'假装没看见，自己走了',f:function(v){HURT(v,3)},l:'ra3'}
 ]);

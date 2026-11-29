@@ -414,3 +414,22 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #stage.pulse{animation:pulse .6s ease-out}
 @keyframes pulse{0%,100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(var(--sc))}30%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(calc(var(--sc) * 1.025))}}
 @media (prefers-reduced-motion:reduce){#stage.pulse,#fk.go{animation:none}}
+
+/* v27：日志标题/关闭按钮常驻顶部；结局页内容过多时可滚动，走势图不再被裁 */
+.lhead{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:0 -80px 14px;padding:30px 80px 14px;background:rgba(18,14,40,.99);border-bottom:1px solid rgba(185,169,255,.25)}
+#log .panel{padding-top:0}
+.lhead h2{margin:0}
+.lhead .x{position:static;right:auto;top:auto}
+#stage.mob .lhead{margin:0 -56px 14px;padding:24px 56px 12px}
+#endc{overflow-y:auto;justify-content:flex-start;padding:36px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#endc>:first-child{margin-top:auto}
+#endc>:last-child{margin-bottom:auto}
+#endc h2{font-size:72px;margin:10px 0}
+#eChart{flex:none;width:min(680px,86%)}
+#eChart svg{min-height:120px;overflow:visible}
+#endc .btn{flex:none;margin-top:22px}
+
+/* v27：负好感 */
+#affp.neg .hearts b{color:#ff7a8c}
+#affbar.neg i{background:linear-gradient(90deg,#8c2f45,#ff5a72)}
+#affbar.neg{box-shadow:0 0 0 1px rgba(255,90,114,.35)}

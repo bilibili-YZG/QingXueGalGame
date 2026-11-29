@@ -46,3 +46,31 @@ function WORST(v,deep){return (v.neg||0)>=(deep?WORST_NEG2:WORST_NEG1)||v.aff<=W
 function _tier(a){return function(v){var r=a[0][1];for(var i=0;i<a.length;i++)if((v.aff||0)>=a[i][0])r=a[i][1];return r}}
 function AT(w,a){_p({k:'say',w:w,t:_tier(a)})}
 function ATE(a){_p({k:'cy',e:_tier(a)})}
+
+/* —— 好感关卡：GATE(标签, 条件函数, 改道标签) ——
+   剧情走到「标签」那一步时（无论是跳转过来还是顺序读到），若 条件(v) 为真，就改道到「改道标签」。
+   用来做：好感不够就跳过亲昵剧情；好感为负就跳过一段正常剧情，直接走向坏结局。只在离开第一章之后生效。
+   不新增剧情步骤，所以不影响旧存档。登记写在 js/story/90-affinity.js。
+   —— 选项按好感分档跳转：{t:'…',f:…,l:'默认标签',lt:[[好感下限,'标签'],…]}，取好感≥下限的最后一档（按选择前的好感算），没有命中就走 l。 */
+var GT=[];
+function GATE(l,c,r){GT.push({l:l,c:c,r:r})}
+var NEG_BAD=-4;   // 好感 ≤ 它：章节开头直接改道到坏结局（与 WORST_AFF 一致）
+/* —— 好感语气（引擎层，不改剧本步骤）——
+   第一章不受影响。离开第一章后：好感 < TONE_DIST 为「疏远」（不再害羞、语气偏平），< TONE_COLD 为「冷淡」（更冲更短、不叫“同桌”），
+   ≤ TONE_SCOLD 为「开骂」（带火药味）。选了社团后门槛抬高。 */
+var TONE_COLD=[3,14],TONE_DIST=[8,26],TONE_SCOLD=-6;
+function toneTier(v){if(!v||!(v.late||v.club))return 0;var a=v.aff||0,s=v.club?1:0;return a<=TONE_SCOLD?3:a<TONE_COLD[s]?2:a<TONE_DIST[s]?1:0}
+
+/* —— 主角性别（v.pg: 'm' 男 / 'f' 女）与「你 × 常一江」的四种组合 ——
+   PG(男版,女版)        返回一个按主角性别取字的函数，可直接放进 N / P / C / X / 选项文字：N(PG('…','…'))
+   AG(说话人,男版,女版)  同上，直接生成一句台词
+   REL(v)               'mm' 你男×他男 / 'ff' 你女×{他}女（汽水变身后）/ 'mf' 你男×{他}女 / 'fm' 你女×他男
+   PR({mm,ff,x})        按组合取字；mf / fm 可单独写，没写就用 x
+   GG(标签,条件,改道)    性别关卡：与 GATE 相同，但第一章也生效。专属小场景放在 js/story/95-gender.js 末尾，
+                         开头 SET 一个 v.gx_xxx 标记（防止重复进入），结尾 GO 回原标签。 */
+function PG(m,f){return function(v){return v.pg==='f'?f:m}}
+function AG(w,m,f){_p({k:'say',w:w,t:PG(m,f)})}
+function REL(v){return (v.pg==='f'?'f':'m')+(v.sex==='g'?'f':'m')}
+function PR(o){return function(v){var r=REL(v);return o[r]!==undefined?o[r]:o.x}}
+function PAIRN(v){var r=REL(v);return r==='mm'?'兄弟俩':r==='ff'?'姐妹俩':'小情侣'}
+function GG(l,c,r){GT.push({l:l,c:c,r:r,any:1})}

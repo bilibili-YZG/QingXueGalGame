@@ -37,7 +37,7 @@ var replay=null,lineHist=[],LH_MAX=40,lineId=0;   // replay：回想模式（不
 function tok(t){
   if(typeof t==='function')t=t(V);
   var ta=V.sex==='g'?'她':'他',zh=V.pg==='f'?'她':'他';
-  return t.replace(/\{P\}/g,V.pn||'你').replace(/\{他\}|\{她\}/g,ta).replace(/\{主\}/g,zh);
+  return t.replace(/\{P\}/g,V.pn||'你').replace(/\{他\}|\{她\}/g,ta).replace(/\{主\}/g,zh).replace(/\{组\}/g,PAIRN(V));
 }
 
 /* ---------- 缩放 / 横置 / 手机模式 ---------- */
@@ -197,9 +197,11 @@ function sprName(x,o,e,nocd){
   return 'spr_cyj'+x+'_'+o+'_nrm';
 }
 var sl=0;
+/* CG（含全员变身图 tsall）本身已经画了人物：播 CG 时不再叠立绘，剧本里写没写 CY / NP 都一样 */
+function onCg(){var b=cur.bg||'';return b==='tsall'||b.indexOf('cg_')===0}
 function showCy(){
-  var s=$('spr');stage.classList.toggle('cyon',!!cur.cy.on);
-  if(!cur.cy.on){s.classList.remove('on');return}
+  var s=$('spr'),hide=!cur.cy.on||onCg();stage.classList.toggle('cyon',!hide);
+  if(hide){s.classList.remove('on');return}
   var f=sprName(V.sex,cur.cy.o,cur.cy.e);
   var a=$('si'+sl),b=$('si'+(1-sl));
   var wasOn=s.classList.contains('on');
@@ -235,7 +237,7 @@ function npDim(w){
 var npTok=0;
 function showNp(){
   var tk=++npTok;
-  if(!cur.np||!cur.np.on||!cur.np.id){npHide();return}
+  if(!cur.np||!cur.np.on||!cur.np.id||onCg()){npHide();return}
   var tr=[cur.np.e,'nrm','hap'],ids=(V.swp&&V.swp[cur.np.id])?[cur.np.id+'x',cur.np.id]:[cur.np.id],cand=[];
   ids.forEach(function(id){tr.forEach(function(e){var n='spr_'+id+'_sch_'+e;if(cand.indexOf(n)<0&&!NBAD[n])cand.push(n)})});
   var im=$('npi');
@@ -265,7 +267,7 @@ function toast(t,c){var nw=Date.now();if(tLast[t]&&nw-tLast[t]<3000)return;tLast
 /* 按章节标题自动套用演出（不新增剧情步骤，旧存档不受影响）：旧相册=黑白回忆；梦境章节=上下黑边 */
 var CAPFX={'第八章·旧相册':'bw','第六章·第一夜':'bars','第七章·第二夜':'bars','第八章·第三夜':'bars','第九章·梦的对照':'bars','终章·同一个梦':'bars'};
 function capFx(t){var m=CAPFX[t];cur.fxbw=m==='bw'?1:0;cur.fxbars=m==='bars'?1:0;stage.classList.toggle('fxbw',!!cur.fxbw);stage.classList.toggle('fxbars',!!cur.fxbars)}
-window.XYL_DBG={capFx:capFx};   // 仅供 tools/e2e-v26.js 调用
+window.XYL_DBG={capFx:capFx,setBg:setBg,showCy:showCy,showNp:showNp,onCg:onCg,cur:function(){return cur}};   // 仅供 tools/e2e-v26.js 调用
 function fx(n){
   if(n==='shake')sfx('thump');if(n==='flash')sfx('flash');
   if(n==='shake'&&settings.shake==1){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');setTimeout(function(){stage.classList.remove('shake')},520)}
@@ -283,7 +285,10 @@ function big(t,ms,cb){$('bigt').textContent=t;var b=$('big');b.classList.remove(
 /* ---------- 好感度 ---------- */
 var AFF_MAX=72,CH_MAX=15;
 var LV=[[0,'刚认识的同桌','{他}只知道，你是坐在旁边的新同学。'],[10,'熟悉的同桌','{他}会把吸管没碰过的那头分给你了。'],[22,'朋友','遇到麻烦，{他}会第一个想到你。'],[34,'最好的搭档','你们之间，已经不需要太多解释。'],[48,'心动','{他}看你的时候，耳尖会悄悄变红。'],[62,'非你不可','这一年里，你是{他}最重要的人。']];
-function lvOf(a){var r=LV[0];LV.forEach(function(l){if(a>=l[0])r=l});return r}
+/* 负好感的关系：好感<0 时好感页面和 HUD 显示这几档（升序，取最后一个 ≤ 当前值的）*/
+var LVN=[[-99,'彻底决裂','{他}看到你就绕开走。要不是同班，大概一句话都不想再跟你说。'],[-12,'厌恶','{他}对你只剩下“滚”这一个字。至少脸上是这么写的。'],[-7,'互相无视','{他}把椅子往外挪了一点。你们说话的次数，一只手数得过来。'],[-3,'嫌弃的同桌','{他}看你的眼神里，多了几分不耐烦。']];
+var NEG_MIN=16;   // 好感页面红条的满格：-16
+function lvOf(a){var r=LV[0];if(a<0){r=LVN[0];LVN.forEach(function(l){if(a>=l[0])r=l});return r}LV.forEach(function(l){if(a>=l[0])r=l});return r}
 function updHud(){
   var on=inGame&&settings.hud==1&&!hidden&&V&&V.aff!=null;
   $('hud').classList.toggle('on',!!on);
@@ -317,11 +322,15 @@ function openAff(){
   if(!inGame)return;
   var a=V.aff||0,l=lvOf(a);
   $('affn').textContent=a;$('affm').textContent='/ '+AFF_MAX;
-  var bar=$('affbar');bar.innerHTML='<i style="width:'+Math.max(0,Math.min(100,a/AFF_MAX*100))+'%"></i>';
-  LV.slice(1).forEach(function(x){var s=document.createElement('s');s.style.left=(x[0]/AFF_MAX*100)+'%';s.title=x[1];bar.appendChild(s)});
+  var bar=$('affbar'),ng=a<0;bar.classList.toggle('neg',ng);$('affp').classList.toggle('neg',ng);
+  if(ng){bar.innerHTML='<i style="width:'+Math.min(100,-a/NEG_MIN*100)+'%"></i>';[-3,-7,-12].forEach(function(t,ix){var s=document.createElement('s');s.style.left=(-t/NEG_MIN*100)+'%';s.title=LVN[3-ix][1];bar.appendChild(s)})}
+  else{bar.innerHTML='<i style="width:'+Math.max(0,Math.min(100,a/AFF_MAX*100))+'%"></i>';
+  LV.slice(1).forEach(function(x){var s=document.createElement('s');s.style.left=(x[0]/AFF_MAX*100)+'%';s.title=x[1];bar.appendChild(s)})}
   $('affl').textContent=l[1];$('affd').textContent=tok(l[2]);
-  var nx=LV.filter(function(x){return x[0]>a})[0];
-  if(nx)$('affd').textContent+='（再 +'+(nx[0]-a)+' 达到「'+nx[1]+'」）';
+  var nx=LVN.concat(LV).filter(function(x){return x[0]>a})[0];
+  if(nx)$('affd').textContent+=(ng?'（再 +'+(nx[0]-a)+' 回升到「'+nx[1]+'」）':'（再 +'+(nx[0]-a)+' 达到「'+nx[1]+'」）');
+  if(a<=TONE_SCOLD)$('affd').textContent+='　{他}现在一开口就是火药味，台词会带上骂人的话。';
+  else if(a<0)$('affd').textContent+='　好感为负时，{他}说话会更冲更冷淡，不会再露出害羞的样子。';
   $('affd').textContent+='　默契 '+(V.mgt||0)+'（小游戏越准越高，默契≥8 能在关键处补足好感）';
   if(V.neg)$('affd').textContent+='　裂痕 '+V.neg+(V.neg>=WORST_NEG1?'（已经很深了……再这样下去，{他}会彻底不再理你）':'（每一次伤人的选择都会留下裂痕，完美结局要求零裂痕）');
   var B=V.club==='occult';$('affB').style.display=B?'':'none';
@@ -335,7 +344,7 @@ function openAff(){
   }
   var m=$('mems');m.innerHTML='';
   MEMS.forEach(function(x){var d=document.createElement('span'),ok=x.k(V);d.className='chip'+(ok?' ok':'');d.textContent=ok?x.n:'？？？';m.appendChild(d)});
-  $('affi').src=img(sprName(V.sex||'b',cur.cy.o||'sch',a>=48?'shy':a>=22?'hap':'nrm',true));
+  $('affi').src=img(sprName(V.sex||'b',cur.cy.o||'sch',a<=TONE_SCOLD?'ann':a<0?'irr':a>=48?'shy':a>=22?'hap':'nrm',true));
   openScr('affp');
 }
 
@@ -447,14 +456,45 @@ function adv(){
 /* ---------- 引擎 ---------- */
 var capT=null;
 function endCap(){if(waiting!=='cap')return;clearTimeout(capT);waiting=null;$('cap').classList.remove('on');run()}
+/* 好感关卡（GATE）：按步骤序号建表，剧情走到这一步时检查，不管是跳转还是顺序读到 */
+var GI=null;
+function gateAt(idx,late){
+  if(!GI){GI={};GT.forEach(function(g){var k=L[g.l];if(k===undefined)return;(GI[k]=GI[k]||[]).push(g)})}
+  var gs=GI[idx];if(!gs)return false;
+  for(var i=0;i<gs.length;i++){if(!late&&!gs[i].any)continue;if(gs[i].c(V)){cur.i=L[gs[i].r];return true}}
+  return false}
+/* ---------- 好感语气：低好感时常一江更冷淡（见 dsl.js 的 TONE_*）---------- */
+var COLD_PRE=['啧。','……','哦。','别烦我。'];
+var SCOLD_PRE=['你有病吧。','闭嘴。','滚远点。','烦死了！','你是不是听不懂人话？','别用那种语气跟我说话！','离我远点。','你还有脸说？'];
+function coolen(t){return t.replace(/[？?][！!]+/g,'？').replace(/[！!]+/g,'。').replace(/[～~]+/g,'').replace(/同桌/g,'转学生')}
+function toneText(w,t,idx){
+  if(w!=='C'||typeof t!=='string')return t;var tr=toneTier(V);if(!tr)return t;
+  if(/^[（(【]/.test(t))return t;                                   // 括号里的动作/系统提示不改
+  if(tr===3){
+    t=t.replace(/同桌/g,'转学生').replace(/[～~]+/g,'');
+    if(t.length>=4&&idx%2===0&&!/^(滚|闭嘴|你有病|烦死|离我远)/.test(t))t=SCOLD_PRE[idx%SCOLD_PRE.length]+t;
+    return t}
+  t=coolen(t);
+  if(tr===2&&t.length>=6&&idx%3===0&&!/^(……|啧|哦)/.test(t))t=COLD_PRE[idx%COLD_PRE.length]+t;
+  return t;
+}
+function toneExpr(e){var tr=toneTier(V);if(!tr||typeof e!=='string')return e;
+  if(tr===3)return e==='cry'?e:'ann';
+  if(e==='shy')return tr===2?'irr':'nrm';
+  if(e==='hap'&&tr===2)return 'nrm';
+  return e}
+function toneMsg(t,m){
+  if(t!=='常一江'||!m||!toneTier(V))return m;
+  var tr=toneTier(V);return m.map(function(x){return x[0]==='C'?['C',(tr===3?'烦死了。':'')+coolen(x[1])]:x})}
 function run(){
   var g=0;
   while(g++<2000){
     var idx=cur.i,c=S[idx];
     if(!c)return;
+    if(V&&V.pg&&gateAt(idx,!!(V.late||V.club))){continue}        // 好感关卡：改道后重新取这一步
     cur.i++;
     switch(c.k){
-      case 'say':say(c.w,typeof c.t==='function'?c.t(V):c.t,idx);return;
+      case 'say':say(c.w,toneText(c.w,typeof c.t==='function'?c.t(V):c.t,idx),idx);return;
       case 'bg':
         /* 换到另一个场景时，上一场的立绘一律先撤下；这一场需要谁，剧本里再 CY / NP 一次 */
         if(c.n!==cur.bg&&(cur.cy.on||(cur.np&&cur.np.on))){cur.cy.on=false;if(cur.np)cur.np.on=false;showCy();showNp()}
@@ -462,7 +502,7 @@ function run(){
       case 'bgm':cur.bgm=c.n;playBgm(c.n);break;
       case 'cy':var ee=typeof c.e==='function'?c.e(V):c.e;
         if(c.o){cur.cy.on=true;cur.cy.o=c.o}          // CY(o,e)：登场/换装；CYE(e)：只换表情，不会让已退场的人“复活”
-        if(ee)cur.cy.e=ee;showCy();break;
+        if(ee)cur.cy.e=toneExpr(ee);showCy();break;
       case 'cyoff':cur.cy.on=false;if(cur.np)cur.np.on=false;showCy();showNp();break;     // OFF() = 这一幕的人都退场
       case 'np':cur.np={on:true,id:c.id,e:c.e||'nrm',side:c.side||'l'};showNp();break;
       case 'npe':if(cur.np&&cur.np.on){cur.np.e=c.e;showNp()}break;
@@ -476,7 +516,7 @@ function run(){
       case 'if':if(c.f(V))cur.i=L[c.l];break;
       case 'cap':
         if(replay&&replay.kind==='ch'&&(c.a+'·'+c.b)!==replay.lbl){exitReplay();return}   // 章节回想：播到下一章标题就结束
-        capFx(c.a+'·'+c.b);
+        capFx(c.a+'·'+c.b);if(c.a!=='第一章')V.late=1;
         cur.cy.on=false;if(cur.np)cur.np.on=false;showCy();showNp();
         $('box').classList.remove('on');$('menu').classList.remove('on');
         $('cA').textContent=c.a;$('cB').textContent=c.b;$('cap').classList.add('on');
@@ -497,7 +537,7 @@ function run(){
         busy=true;sfx('magic');fx('flash');fx('shake');big('变回！',1800,null);
         setTimeout(function(){V.sex='b';showCy()},520);
         setTimeout(function(){busy=false;run()},1900);return;
-      case 'msg':showMsg(c);return;
+      case 'msg':showMsg({t:c.t,m:toneMsg(c.t,c.m)});return;
       case 'mg':showMg(c);return;
       case 'choice':showChoice(c);return;
       case 'end':showEnd(c.id);return;
@@ -564,8 +604,9 @@ function showChoice(c){
       if(hist.length)hist[hist.length-1].p=tok(o.t);
       if(!replay)recChoice(hi,c.opts.indexOf(o));
       logs.push({n:'',t:'▶ '+tok(o.t),c:1});
+      var tg=o.l;if(o.lt){var ab=V.aff||0;o.lt.forEach(function(x){if(ab>=x[0])tg=x[1]})}   // 按选择前的好感选分支
       var a=V.aff,k=V.chaos;if(o.f)o.f(V);diff(a,k);
-      var tg=o.l;if(o.rnd&&Math.random()<o.rnd[0]){tg=o.rnd[1];toast('🎲 意外发生了！',1)}cur.i=L[tg];run();
+      if(o.rnd&&Math.random()<o.rnd[0]){tg=o.rnd[1];toast('🎲 意外发生了！',1)}cur.i=L[tg];run();
     };
     box.appendChild(b);
   });
@@ -591,8 +632,9 @@ function affChart(){
   var h=(V&&V.ah||[]).slice();h.push(['终',V.aff||0]);if(h.length<2)return '';
   var W=640,H=150,P=26,mx=Math.max(20,Math.max.apply(null,h.map(function(p){return p[1]}))),pts=h.map(function(p,i){return [P+(W-2*P)*i/(h.length-1),H-P-(H-2*P)*p[1]/mx,p]});
   var d=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
-  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="好感度走势"><path d="'+d+'" fill="none" stroke="#ffb7d1" stroke-width="3" stroke-linejoin="round"/>';
+  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="好感度走势"><line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-P)+'" y2="'+(H-P)+'" stroke="rgba(185,169,255,.35)" stroke-width="1.5"/><path d="'+d+'" fill="none" stroke="#ffb7d1" stroke-width="3" stroke-linejoin="round"/>';
   pts.forEach(function(p,i){g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===pts.length-1?6:3.5)+'" fill="#ffd88a"><title>'+p[2][0]+'　♥'+p[2][1]+'</title></circle>'});
+  var lp=pts[pts.length-1];g+='<text x="'+Math.min(W-8,lp[0]).toFixed(1)+'" y="'+Math.max(16,lp[1]-12).toFixed(1)+'" text-anchor="end" font-size="18" fill="#ffd88a">♥'+lp[2][1]+'</text>';
   return '<small>好感度走势（最高 '+mx+'）</small>'+g+'</svg>';
 }
 function showEnd(id){
@@ -776,8 +818,8 @@ refreshTitle();
 var pg='m';
 function setHint(){
   $('cp').innerHTML=pg==='m'
-   ?'你（男生）× 常一江（男生）<br>开局是【双男主】。至于以后会不会变……要看你选哪个社团。'
-   :'你（女生）× 常一江（男生）<br>开局是【男女主】。至于以后会不会变……要看你选哪个社团。';
+   ?'你（男生）× 常一江（男生）<br>开局是【双男主】。至于以后会不会变……要看你选哪个社团。<br><small>男生、女生的剧情有不同的台词和专属小场景。</small>'
+   :'你（女生）× 常一江（男生）<br>开局是【男女主】。至于以后会不会变……要看你选哪个社团。<br><small>男生、女生的剧情有不同的台词和专属小场景。</small>';
 }
 function toSetup(){openScr('setup');var lp=jget('xyl_last',null);if(lp&&!$('pn').value){$('pn').value=lp.pn||'';(lp.pg==='f'?$('gf'):$('gm')).onclick()}setHint();if(!IS_TOUCH)$('pn').focus();playBgm('Upbeat1')}
 /* 内容提示：首次开始游戏前出现一次（设备本地记录 xyl_cn，不随存档导出） */
