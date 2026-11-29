@@ -2,10 +2,7 @@
 BG('ct_street');
 MU('Playful1');
 CAP('第三章','周末的小镇');
-IF(function(v){return !(v.znyStuck||v.lxtStuck)},'wk_nostuck');
-N('（班级群里一早就刷屏：张宁远和刘馨桐昨晚都变回原样了，群公告写着“药效以周末为限”。）');
-SET(function(v){v.znyStuck=0;v.lxtStuck=0;v.swp={}});
-lab('wk_nostuck');
+SET(function(v){v.swp={};v.swhome='wk'});
 N('周六。小镇的街口，早市刚散，空气里有烤面包和桂花的味道。');
 N('常一江说要“带你认认路”。你到的时候，{他}已经靠在路灯杆上了——难得没有睡着。');
 CY('rst','nrm');
@@ -19,6 +16,9 @@ SET(function(v){v.wk=0});
 lab('wk_hub');
 CH([
  {t:'去面包房',show:function(v){return !v.seen.bake},f:function(v){v.seen.bake=1},l:'w_bake'},
+ /* 偶发变性（整局最多 1 次，开局抽签 swCh3；tsw=0 时没有） */
+ {t:'咖啡馆门口的快闪试饮摊（张宁远）',show:function(v){return v.tsw==1&&v.swCh3==='zny'&&!v.seen.zny},f:function(v){v.seen.zny=1;v.swhome='wk'},l:'x_zny'},
+ {t:'街角的旧书摊（赵鸣远）',show:function(v){return v.tsw==1&&v.swCh3==='zmy'&&!v.seen.zmy},f:function(v){v.seen.zmy=1;v.swhome='wk'},l:'x_zmy'},
  {t:'去咖啡馆',show:function(v){return !v.seen.cafe},f:function(v){v.seen.cafe=1},l:'w_cafe'},
  {t:'去公园',show:function(v){return !v.seen.park},f:function(v){v.seen.park=1},l:'w_park'},
  {t:'去货运站台',show:function(v){return v.fr>=3&&!v.seen.stn},f:function(v){v.seen.stn=1},l:'w_stn'}
@@ -37,9 +37,9 @@ C('阿姨，这是同学，同学！别乱想！');
 N('他的耳尖红了一点。阿姨笑得意味深长，又多塞了一个小圆面包。');
 N('收银台前只剩最后一个奶油卷，你们的手同时伸了过去。');
 CH([
- {t:'让给他：「你先吃，你起得比我早。」',f:function(v){v.aff+=2},l:'wb1'},
- {t:'掰成两半：「一人一半，公平。」',f:function(v){v.aff+=2;v.bake=1},l:'wb2'},
- {t:'抢先拿走：「手快有，手慢无。」',f:function(v){v.aff+=0;v.chaos+=1},l:'wb3',rnd:[.3,'wb3x']}
+ {t:'让给他：「你先吃，你起得比我早。」',f:function(v){v.aff+=3},l:'wb1'},
+ {t:'掰成两半：「一人一半，公平。」',f:function(v){v.aff+=3;v.bake=1},l:'wb2'},
+ {t:'抢先拿走：「手快有，手慢无。」',f:function(v){HURT(v,2);v.chaos+=1},l:'wb3',rnd:[.3,'wb3x']}
 ]);
 lab('wb1');
 CYE('shy');
@@ -77,6 +77,7 @@ MU('Playful1');
 N('咖啡馆里放着轻柔的爵士乐。常一江盯着菜单，表情像在读一份判决书。');
 CY('rst','dis');
 C('……全是苦的。有没有不苦的。');
+NP('zny','nrm');
 X('张宁远','（从邻桌探出头）一江？你居然来咖啡馆？！今天太阳打西边出来了？');
 N('张宁远端着一杯焦糖玛奇朵，是常来的“小卖部新品鉴定官”。');
 X('张宁远','我告诉你们，这家的桂花拿铁是隐藏菜单，甜，不苦，适合你这种豆浆党！');
@@ -84,9 +85,10 @@ CYE('sur');
 C('……桂花？');
 N('那个词让你想起了什么，但你说不上来。');
 CH([
- {t:'点两杯桂花拿铁',f:function(v){v.aff+=2},l:'wc1'},
- {t:'替他点一杯热豆浆（店里居然有）',f:function(v){v.aff+=2},l:'wc2'},
- {t:'让张宁远帮忙“鉴定”，顺便蹭一口',f:function(v){v.aff+=1;v.chaos+=1},l:'wc3'}
+ {t:'点两杯桂花拿铁',f:function(v){v.aff+=3},l:'wc1'},
+ {t:'替他点一杯热豆浆（店里居然有）',f:function(v){v.aff+=3},l:'wc2'},
+ {t:'让张宁远帮忙“鉴定”，顺便蹭一口',f:function(v){v.aff+=1;v.chaos+=1},l:'wc3'},
+ {t:'「桂花？闻着像洗衣液，我不喝。」',f:function(v){HURT(v,2);},l:'wc_n'}
 ]);
 lab('wc1');
 CYE('hap');
@@ -117,8 +119,8 @@ CY('rst','nrm');
 C('我每周日凌晨都来这里取黄豆。没想到，会带人来。');
 N('售票机“咔哒”一声，吐出一张泛黄的旧车票——去海边小城的，早已停运。');
 CH([
- {t:'收起来：「留个纪念。」',f:function(v){v.aff+=2;v.ticket=1},l:'ws1'},
- {t:'递给他：「你收着，等去的那天再用。」',f:function(v){v.aff+=2;v.ticket=2},l:'ws2'}
+ {t:'收起来：「留个纪念。」',f:function(v){v.aff+=3;v.ticket=1},l:'ws1'},
+ {t:'递给他：「你收着，等去的那天再用。」',f:function(v){v.aff+=3;v.ticket=2},l:'ws2'}
 ]);
 lab('ws1');
 CYE('shy');
@@ -148,9 +150,10 @@ CYE('shy');
 C('我有时候觉得，我也像它。背着一个壳，慢慢爬，哪都没去过。');
 C('铺子没有周末。我从来没去过海边。');
 CH([
- {t:'「以后我陪你去看海。」',f:function(v){v.aff+=3;v.sea=1},l:'wp1'},
+ {t:'「以后我陪你去看海。」',f:function(v){v.aff+=5;v.sea=1},l:'wp1'},
  {t:'「蜗牛也有它的节奏啦。」',f:function(v){v.aff+=1},l:'wp2'},
- {t:'递给他一瓶水：「先喝点，别想太多。」',f:function(v){v.aff+=1},l:'wp3'}
+ {t:'递给他一瓶水：「先喝点，别想太多。」',f:function(v){v.aff+=1},l:'wp3'},
+ {t:'「所以呢？不想去，就是没有勇气吧。」',f:function(v){HURT(v,4);},l:'wp_n'}
 ]);
 lab('wp1');
 CYE('sur');

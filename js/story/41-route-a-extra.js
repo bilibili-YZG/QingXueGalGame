@@ -3,7 +3,7 @@ lab('A_extra');
 BG('09_club_room');
 MU('Melancholy2');
 CAP('第七章','幕后');
-N('彩排前一晚，礼堂后台只剩应急灯。纸糊的城堡在阴影里像一头打盹的怪兽。');
+N('校园祭前一晚，更晚些的时候。礼堂后台只剩应急灯。纸糊的城堡在阴影里像一头打盹的怪兽。');
 NP('wym','nrm');
 X('闻一鸣','（头也不抬）你们俩的台词，念得太像真的了。');
 IF(function(v){return v.wymTalk==1},'ax_wy2');
@@ -27,9 +27,9 @@ C('……合身。太合身了。合身得我有点怕。');
 C('以前我总觉得“朱丽叶”是别人的角色。现在站在镜子前，我不知道该先习惯哪一个“我”。');
 lab('ax_id_end');
 CH([
- {t:'「不管哪个你，台词都是你的。」',f:function(v){v.aff+=2},l:'ax_s1'},
+ {t:'「不管哪个你，台词都是你的。」',f:function(v){v.aff+=3},l:'ax_s1'},
  {t:'「先别想了，我陪你对一遍词。」',f:function(v){v.aff+=1;v.rehearse=1},l:'ax_s2'},
- {t:'递过去一杯豆浆：「喝了再说。」',show:function(v){return v.snack==1||v.aff>=40},f:function(v){v.aff+=2},l:'ax_s3'}
+ {t:'递过去一杯豆浆：「喝了再说。」',show:function(v){return v.snack==1||v.aff>=40},f:function(v){v.aff+=3},l:'ax_s3'}
 ]);
 lab('ax_s1');
 CYE('nrm');
@@ -47,8 +47,8 @@ N('陈天睿抱着改了十七稿的剧本冲进后台，帽子歪在一边。')
 NP('ctr','nrm','r');
 X('陈天睿','告白那场要不要删？观众不吃苦情！');
 CH([
- {t:'「别删，告白才是全剧的心。」',f:function(v){v.aff+=2;v.improv=(v.improv||0)+1},l:'ax_d1'},
- {t:'「删掉吧，只保留肢体动作。」',f:function(v){v.aff+=0},l:'ax_d2'},
+ {t:'「别删，告白才是全剧的心。」',f:function(v){v.aff+=3;v.improv=(v.improv||0)+1},l:'ax_d1'},
+ {t:'「删掉吧，只保留肢体动作。」',f:function(v){HURT(v,2)},l:'ax_d2'},
  {t:'「让我即兴来一段。」',f:function(v){v.aff+=1;v.improv=(v.improv||0)+1},l:'ax_d3',rnd:[.3,'ax_d3x']}
 ]);
 lab('ax_d1');

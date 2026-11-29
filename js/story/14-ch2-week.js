@@ -1,4 +1,6 @@
 lab('ch2_start');
+OFF();
+BG('01_classroom_day');   /* 上一章结尾停在小镇夜里，换回教室 */
 MU('Upbeat2');
 CAP('第二章','转学第一周');
 ACH('day1');
@@ -40,24 +42,31 @@ FR('李佳瑜');
 NPOFF();
 MSG('班级群 · 新成员',[['李佳瑜','欢迎新同学进群！'],['赵鸣远','我是语文课代表，作文可以找我（不包过）'],['张宁远','小卖部新品第一个告诉你'],['C','……别刷屏']]);
 N('这周的午休，你想怎么度过？');
+GO('hub_menu');
+/* 每次午休回来：先回教室、清场，再给选项（避免停在上一个事件的背景和立绘上） */
 lab('hub');
+OFF();
+BG('01_classroom_day');
+MU('Upbeat2');
+N(function(v){return v.hub<=1?'下午的课还没开始，教室里一半人在趴着，一半人在传纸条。你想了想，这个中午要怎么过。':v.hub==2?'又是一个午休。你一边收书包，一边在心里排了排今天的去处。':'午休的铃声又响了。这周只剩最后一个中午——怎么过，你得想好。'});
+lab('hub_menu');
 CH([
- {t:'去天台吹风',show:function(v){return !v.seen.roof},f:function(v){v.seen.roof=1},l:'ev_roof'},
+ {t:'去天台吹风',show:function(v){return !v.seen.roof},keep:true,f:function(v){v.seen.roof=1},l:'ev_roof'},
  {t:'去图书馆自习',show:function(v){return !v.seen.lib},f:function(v){v.seen.lib=1},l:'ev_lib'},
- {t:'去研究会参观（杨小焜的“神秘周报”）',show:function(v){return v.fr>=2&&!v.seen.club},f:function(v){v.seen.club=1;v.early=1},l:'ev_club'},
- {t:'去小卖部抢限定面包',show:function(v){return v.fr>=3&&!v.seen.shop},f:function(v){v.seen.shop=1},l:'ev_shop'},
+ {t:'去研究会参观（杨小焜的“神秘周报”）',show:function(v){return v.fr>=2&&!v.seen.club},f:function(v){v.seen.club=1},l:'ev_club'},
+ {t:'去小卖部抢限定面包',show:function(v){return v.fr>=3&&!v.seen.shop},keep:true,f:function(v){v.seen.shop=1},l:'ev_shop'},
  {t:'去体育馆看篮球',show:function(v){return !v.seen.gym},f:function(v){v.seen.gym=1},l:'ev_gym'},
  {t:'上体育课（体委带操）',show:function(v){return !v.seen.pe},f:function(v){v.seen.pe=1},l:'x_pe'},
  {t:'帮他补语文作文',show:function(v){return v.fr>=1&&!v.seen.notes},f:function(v){v.seen.notes=1},l:'x_notes'},
  {t:'夜自习（他似乎有话想说）',show:function(v){return v.stall==1&&v.aff>=6&&!v.seen.night},f:function(v){v.seen.night=1},l:'x_night'},
- {t:'校医室（常一江说头晕）',show:function(v){return v.fr>=1&&!v.seen.clinic&&v.sex!=='g'},f:function(v){v.seen.clinic=1},l:'x_clinic'},
- {t:'小卖部的“限定新品”（张宁远）',show:function(v){return v.fr>=2&&!v.seen.zny},f:function(v){v.seen.zny=1},l:'x_zny'},
- {t:'走廊的许愿喷泉（李佳瑜）',show:function(v){return v.fr>=2&&!v.seen.ljy},f:function(v){v.seen.ljy=1},l:'x_ljy'},
- {t:'研究会活动室的焦糖味（刘馨桐）',show:function(v){return v.fr>=2&&!v.seen.lxt},f:function(v){v.seen.lxt=1},l:'x_lxt'},
- {t:'戏剧社道具间（陈天睿）',show:function(v){return v.fr>=2&&!v.seen.ctr},f:function(v){v.seen.ctr=1},l:'x_ctr'},
  {t:'班级摊位抽签（校园祭预热）',show:function(v){return v.fr>=2&&!v.seen.cd},f:function(v){v.seen.cd=1},l:'x_cd'},
- {t:'走廊里被戏剧社的人拦住',show:function(v){return v.fr>=2&&!v.seen.wym},f:function(v){v.seen.wym=1},l:'x_wym'}
-]);
+ {t:'走廊里被戏剧社的人拦住',show:function(v){return v.fr>=2&&!v.seen.wym},f:function(v){v.seen.wym=1},l:'x_wym'},
+ /* —— 偶发变性：整局第二章最多 1 个（开局抽签 swCh2；tsw=0 时一个都没有）—— */
+ {t:'校医室（常一江说头晕）',show:function(v){return v.tsw==1&&v.swCh2==='clinic'&&!v.seen.clinic&&v.sex!=='g'},f:function(v){v.seen.clinic=1;v.swhome='hub'},l:'x_clinic'},
+ {t:'走廊的许愿喷泉（李佳瑜）',show:function(v){return v.tsw==1&&v.swCh2==='ljy'&&!v.seen.ljy},f:function(v){v.seen.ljy=1;v.swhome='hub'},l:'x_ljy'},
+ {t:'研究会活动室的焦糖味（刘馨桐）',show:function(v){return v.tsw==1&&v.swCh2==='lxt'&&!v.seen.lxt},f:function(v){v.seen.lxt=1;v.swhome='hub'},l:'x_lxt'},
+ {t:'戏剧社道具间（陈天睿）',show:function(v){return v.tsw==1&&v.swCh2==='ctr'&&!v.seen.ctr},f:function(v){v.seen.ctr=1;v.swhome='hub'},l:'x_ctr'}
+],6);   /* 一次最多摆 6 个，一屏看得全；其余下次午休再出现 */
 
 lab('ev_roof');
 BG('04_school_rooftop');
@@ -75,9 +84,10 @@ C('……别告诉别人。被人知道，会被当成卖惨的。');
 SET(function(v){v.stall=1});
 ACH('secret');
 CH([
- {t:'「我不会说的。其实，很酷啊。」',f:function(v){v.aff+=2},l:'r1'},
+ {t:'「我不会说的。其实，很酷啊。」',f:function(v){v.aff+=3},l:'r1'},
  {t:'「那你更应该请假休息吧？」',f:function(v){v.aff+=1},l:'r2'},
- {t:'「难怪你那么能睡。」',f:function(v){v.aff+=0;v.chaos+=0},l:'r3'}
+ {t:'「难怪你那么能睡。」',f:function(v){HURT(v,2);v.chaos+=0},l:'r3'},
+ {t:'「卖惨？……你不用这样博同情。」',f:function(v){HURT(v,3);},l:'r_n'}
 ]);
 lab('r1');
 CYE('sur');
@@ -115,8 +125,9 @@ N('三分钟后，{他}的头像一只困倦的向日葵，一点一点地垂下
 X('管理员','那边那位同学，不要睡觉。');
 CH([
  {t:'轻轻叫醒他',f:function(v){v.aff+=1},l:'b1'},
- {t:'用练习册挡住管理员的视线',f:function(v){v.aff+=2},l:'b2'},
- {t:'在他手背上画一只小乌龟',f:function(v){v.aff+=1;v.chaos+=1;v.turtle=1},l:'b3'}
+ {t:'用练习册挡住管理员的视线',f:function(v){v.aff+=3},l:'b2'},
+ {t:'在他手背上画一只小乌龟',f:function(v){v.aff+=1;v.chaos+=1;v.turtle=1},l:'b3'},
+ {t:'扬声：「老师！他又睡着了！」',f:function(v){HURT(v,3);v.chaos+=1;},l:'b_n'}
 ]);
 lab('b1');
 CYE('sur');
@@ -165,9 +176,10 @@ C('……你赢了？？再来！再来一局！');
 SET(function(v){v.gyWin=1});
 lab('gy_cont');
 CH([
- {t:'放点水，让他赢',f:function(v){v.aff+=0},l:'m1'},
- {t:'认真打，全力以赴',f:function(v){v.aff+=2},l:'m2'},
- {t:'用奇怪的投篮姿势出奇制胜',f:function(v){v.aff+=1;v.chaos+=1},l:'m3'}
+ {t:'放点水，让他赢',f:function(v){HURT(v,2)},l:'m1'},
+ {t:'认真打，全力以赴',f:function(v){v.aff+=3},l:'m2'},
+ {t:'用奇怪的投篮姿势出奇制胜',f:function(v){v.aff+=1;v.chaos+=1},l:'m3'},
+ {t:'输了就摔球：「不打了，没意思。」',f:function(v){HURT(v,3);},l:'m_n'}
 ]);
 lab('m1');
 CYE('ann');
@@ -197,11 +209,23 @@ GO('rain');
 
 lab('ev_club');
 OFF();
-N('手机震了一下——杨小焜发来《神秘事件周报》第一期：“本周特别企划：免费试喝研究会新品·桂花汽水！”');
-N('你鬼使神差地回了一个“去”。');
-GO('B_start');
-lab('sd_back');
-SET(function(v){v.early=0;v.hub++});
+BG('09_club_room');
+MU('Mysterious1');
+N('手机震了一下——杨小焜发来《神秘事件周报》第一期：“本周特别企划：参观研究会活动室！茶水免费，桂花汽水……非卖品。”');
+N('你鬼使神差地回了一个“去”。活动室的窗帘拉得严严实实，桌上摆着水晶球、罗盘，和一只塑料招财猫。');
+NP('yxk','hap');
+X('杨小焜','欢迎参观！我是研究会唯一的正式会员杨小焜。另一位会员……是挂名的。');
+NP('lxt','ann','r');
+X('刘馨桐','杨小焜你站直点！……新同学，你相信这个世界上有无法用科学解释的东西吗？');
+X('刘馨桐','桌上那瓶冒泡的先别碰，那是我的第七号试验品，还没完成。');
+CY('sch','nrm');
+C('……我只是挂名的。');
+X('刘馨桐','挂名也是会员！你个懒猪！');
+N('馨桐把一张入会申请表塞进你手里，上面已经替你填好了名字。你心虚地把它折好，放进书包最里层。');
+SET(function(v){v.clubVisit=1});
+NPOFF();
+OFF();
+SET(function(v){v.hub++});
 IF(function(v){return v.hub<3},'hub');
 GO('rain');
 lab('ev_shop');
@@ -240,9 +264,9 @@ CY('sch','nrm');
 C('……没带伞。');
 N('{他}站在走廊尽头，望着雨幕发呆。你书包里，恰好有一把折叠伞。');
 CH([
- {t:'「一起走吧，我伞够大。」',f:function(v){v.aff+=2;v.rain=1},l:'ra1'},
- {t:'把伞塞给他，自己冲进雨里',f:function(v){v.aff+=2;v.rain=1},l:'ra2'},
- {t:'假装没看见，自己走了',f:function(v){v.aff-=1},l:'ra3'}
+ {t:'「一起走吧，我伞够大。」',f:function(v){v.aff+=3;v.rain=1},l:'ra1'},
+ {t:'把伞塞给他，自己冲进雨里',f:function(v){v.aff+=3;v.rain=1},l:'ra2'},
+ {t:'假装没看见，自己走了',f:function(v){HURT(v,3)},l:'ra3'}
 ]);
 lab('ra1');
 ACH('umbrella');
@@ -266,6 +290,7 @@ N('你走进雨里，回头时，{他}还站在原地。雨声很大，听不清
 GO('ra_end');
 lab('ra_end');
 OFF();
+IF(function(v){return v.rain!=1},'rain_msg_alone');
 MSG('班级群 · 高二(4)班',[
  ['李佳瑜','【速报】今天走廊有雨天限定名场面！'],
  ['赵鸣远','我作证，走廊里的气氛比雨还潮湿'],
@@ -274,3 +299,16 @@ MSG('班级群 · 高二(4)班',[
  ['C','……谁拉的群'],
  ['李佳瑜','我！新同学也在群里哦～']
 ]);
+GO('rain_msg_end');
+lab('rain_msg_alone');
+BG('ct_bedroom');
+N('那天晚上，你坐在书桌前，耳朵里还回响着雨声。班级群里很安静，只有一条消息，孤零零地弹了出来。');
+MSG('班级群 · 高二(4)班',[
+ ['张宁远','小卖部今天雨伞卖断货了'],
+ ['李佳瑜','有人看见常一江淋着雨走的，没打伞'],
+ ['赵鸣远','明天他不会感冒吧'],
+ ['C','……谁拉的群'],
+ ['C','我没事。别问。']
+]);
+lab('rain_msg_end');
+

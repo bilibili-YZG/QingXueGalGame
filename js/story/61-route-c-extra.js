@@ -23,9 +23,10 @@ SET(function(v){v.aff+=1});
 lab('cx_id_end');
 X('常爷爷','一江这孩子，从来没出过远门。去年他想去看海，我嘴上说“不行”，其实是怕一个人把铺子撑不住。');
 CH([
- {t:'「爷爷，下次我们一起去海边吧。」',f:function(v){v.aff+=3;v.album=1;v.thermos=1},l:'cx1'},
- {t:'「铺子我来帮忙，您放心。」',f:function(v){v.aff+=2;v.album=1},l:'cx2'},
- {t:'翻到最后一页，指着一张空白的位置：「这里还没贴照片。」',f:function(v){v.aff+=2;v.album=1},l:'cx3',rnd:[.2,'cx3x']}
+ {t:'「爷爷，下次我们一起去海边吧。」',f:function(v){v.aff+=5;v.album=1;v.thermos=1},l:'cx1'},
+ {t:'「铺子我来帮忙，您放心。」',f:function(v){v.aff+=3;v.album=1},l:'cx2'},
+ {t:'翻到最后一页，指着一张空白的位置：「这里还没贴照片。」',f:function(v){v.aff+=3;v.album=1},l:'cx3',rnd:[.2,'cx3x']},
+ {t:'「老照片有什么好看的，翻来覆去就这些。」',f:function(v){HURT(v,3)},l:'cx_n'}
 ]);
 lab('cx1');
 X('常爷爷','好！好！这个保温杯，我年轻时候带着去过一次海边——拿去，你们路上用。');

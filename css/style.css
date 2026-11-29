@@ -26,6 +26,10 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #spr{--sb:calc(var(--fs)*4.86 + 82px);--sh:min(500px,calc(720px - var(--sb) - 10px));
   position:absolute;left:50%;bottom:var(--sb);height:var(--sh);width:calc(var(--sh)*.7537);margin-left:calc(var(--sh)*-.37685);opacity:0;transition:opacity .35s;pointer-events:none}
 #spr.on{opacity:1}
+/* 全身立绘（朱丽叶 jul / 女仆装 mad）：整张图放大，头顶到对话框上沿，腰以下被对话框遮住 */
+#spr.full{top:0;height:auto;width:760px;margin-left:-380px;overflow:hidden}
+#spr.full img{inset:auto;left:0;top:34px;width:100%;height:1008px;object-position:center top}
+#spr.full .sh{display:none}
 /* 第二立绘位（同学）：左右同屏 */
 #npc{--sb:calc(var(--fs)*4.86 + 82px);--sh:min(500px,calc(720px - var(--sb) - 10px));
   position:absolute;left:30%;bottom:var(--sb);height:var(--sh);width:calc(var(--sh)*1.1);margin-left:calc(var(--sh)*-.55);opacity:0;transition:opacity .3s,left .3s,filter .25s;pointer-events:none}
@@ -81,8 +85,12 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 @keyframes beat{30%{transform:scale(1.45)}}
 
 /* 选项 */
-#chs{position:absolute;left:0;right:0;top:0;bottom:0;display:none;flex-direction:column;justify-content:center;align-items:center;gap:18px;background:rgba(12,10,26,.6);z-index:12}
+#chs{position:absolute;left:0;right:0;top:0;bottom:0;display:none;flex-direction:column;justify-content:flex-start;align-items:center;gap:18px;padding:24px 0;background:rgba(12,10,26,.6);z-index:12;overflow-y:auto;overscroll-behavior:contain}
 #chs.on{display:flex}
+#chs>.ch:first-child{margin-top:auto}#chs>.ch:last-child{margin-bottom:auto}
+#chs.on.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;align-content:center;justify-items:stretch;padding:28px 64px}
+#chs.many>.ch{width:auto;max-width:none;margin:0;font-size:23px;padding:14px 20px;line-height:1.35}
+#stage.mob #chs.many>.ch{font-size:27px;padding:16px 20px}
 .ch{width:780px;max-width:86%;padding:18px 28px;font:500 27px var(--f-ui);letter-spacing:.04em;color:var(--paper);background:linear-gradient(90deg,rgba(60,48,120,.92),rgba(43,35,84,.92));border:2px solid rgba(185,169,255,.8);border-radius:16px;cursor:pointer;transition:transform .15s,background .15s;text-align:center}
 .ch:hover{transform:scale(1.025);background:linear-gradient(90deg,#7c66f0,#a58cff);color:#fff}
 
@@ -233,7 +241,7 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 /* 手机快捷菜单 */
 #qm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,10,26,.72);z-index:35}
 #qm.on{display:flex}
-#qm .g{display:grid;grid-template-columns:repeat(4,200px);gap:18px}
+#qm .g{display:grid;grid-template-columns:repeat(5,200px);gap:18px}
 #qm button{font:600 30px var(--f-ui);letter-spacing:.14em;padding:26px 0;border-radius:18px;border:2px solid rgba(185,169,255,.8);background:rgba(43,35,84,.92);color:var(--paper);cursor:pointer}
 #qm button:active{background:var(--lav);color:var(--ink)}
 
@@ -307,3 +315,102 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #mg .btn{width:300px;margin:4px 6px;padding:14px 0;font-size:28px}
 #stage.mob #mg .mgb{width:900px}#stage.mob #mg p,#stage.mob #mgs{font-size:30px}#stage.mob #mg .btn{padding:20px 0;font-size:34px}
 #toast{z-index:80}
+
+.slbar{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+#imBox.show{display:flex!important}
+
+/* v23：回溯面板、伤人选项提示、确认框三按钮 */
+#rwl{display:flex;flex-direction:column;gap:14px}
+.rwi{text-align:left;padding:16px 22px;border-radius:14px;border:2px solid rgba(185,169,255,.7);background:rgba(255,255,255,.05);color:var(--paper);font:500 22px/1.5 var(--f-ui);cursor:pointer}
+.rwi:hover,.rwi:active{background:rgba(124,102,240,.35)}
+.rwi b{display:block;color:var(--gold);font-size:18px;font-weight:600}
+.rwi span{display:block;opacity:.88}
+.rwi em{display:block;font-style:normal;color:var(--lav);margin-top:4px;font-size:20px}
+.ch.hurt{border-color:rgba(255,126,126,.85);background:linear-gradient(90deg,rgba(92,40,70,.92),rgba(60,34,70,.92));color:#ffe0e0}
+.ch.rw{width:auto;max-width:none;font-size:20px;padding:10px 24px;margin-top:6px;opacity:.78}
+#stage.mob .ch.rw{font-size:24px}
+#cfm .row{flex-wrap:wrap;gap:12px}
+#bkLast{font-size:18px;opacity:.85}
+
+/* v24：存档页签、备注/锁定 */
+.slpg{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.slpg .mb.act{background:var(--lav);color:var(--ink);border-color:var(--lav)}
+.slw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.slt{display:flex;gap:8px;flex-wrap:wrap}
+.slt .mb{font-size:15px;padding:4px 12px}
+#stage.mob .slt .mb{font-size:22px;padding:8px 18px}
+.slot.locked{border-color:var(--gold)}
+
+/* v24：走势图 / 分级提示 / 版本图 / 加载条 / 预设 */
+#eChart{width:min(680px,86%);margin-top:18px}
+#eChart svg{width:100%;height:auto;display:block}
+#eChart small{display:block;font-size:18px;color:var(--lav);letter-spacing:.1em;margin-bottom:4px}
+#stage.mob #eChart small{font-size:22px}
+.galbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-size:18px;color:var(--lav)}
+.galbar .seg button{font-size:16px}
+.vmap{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.vchip{padding:3px 12px;border-radius:999px;border:1.5px solid rgba(185,169,255,.45);font-size:16px;color:rgba(233,227,255,.6)}
+.vchip.on{border-color:var(--gold);color:var(--gold);background:rgba(255,216,138,.1)}
+#stage.mob .vchip,#stage.mob .galbar{font-size:21px}
+#ldbar{position:absolute;left:50%;bottom:10px;width:220px;height:4px;margin-left:-110px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;transition:opacity .6s}
+#ldbar i{display:block;height:100%;width:0;background:var(--sakura);transition:width .25s}
+#ldbar.done{opacity:0;pointer-events:none}
+#presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){#endc.on{animation:none}}
+
+/* v24：鉴赏 */
+.cgg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.cgc{padding:0;border-radius:14px;border:2px solid rgba(185,169,255,.5);background:rgba(255,255,255,.05);cursor:pointer;color:var(--paper);font-family:var(--f-ui);overflow:hidden;text-align:left}
+.cgc .cgi{height:180px;background-size:cover;background-position:center}
+.cgc b{display:block;padding:8px 14px;font-weight:400;font-size:20px;letter-spacing:.08em}
+.cgc:hover:not(:disabled){border-color:var(--gold)}
+.cgc.lock{cursor:default}.cgc.lock .cgi{background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 12px,rgba(255,255,255,.08) 12px 24px)}
+.bgl{display:flex;flex-direction:column;gap:8px}
+.bgr{display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:12px;border:1.5px solid rgba(185,169,255,.4);background:rgba(255,255,255,.04);font-size:20px}
+.bgr span{flex:1}.bgr small{color:var(--lav);font-size:15px}.bgr.lock{opacity:.55}
+.bgr .mb{min-width:104px}
+#cgv{position:absolute;inset:0;z-index:90;display:none;background:#000 center/contain no-repeat;cursor:zoom-out}
+#cgv.on{display:block}
+#stage.mob .cgc b,#stage.mob .bgr{font-size:24px}#stage.mob .cgc .cgi{height:210px}
+#stage.mob .bgr .mb{font-size:21px;padding:8px 14px}
+/* v24：标题菜单增加到 7 个按钮，收紧间距避免溢出 */
+#title .tm{gap:6px}
+#title .tm .btn{padding:3px 0}
+#stage.mob #title .tm{gap:10px}
+#stage.mob #title .tm .btn{padding:11px 0}
+
+/* v24：读屏播报区、键盘模式下的选项序号、面板焦点 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kbd .ch[data-n]:not(.rw)::before{content:attr(data-n) "　";opacity:.65;font-variant-numeric:tabular-nums}
+.panel:focus{outline:none}
+
+/* v26：日志跳回 / 回想 / 流程图 */
+#logl p.jmp{cursor:pointer;border-radius:8px}
+#logl p.jmp::before{content:'↶ ';color:var(--lav);opacity:.7}
+#logl p.jmp:hover{background:rgba(185,169,255,.14)}
+.rpg h3{font:400 24px var(--f-disp);letter-spacing:.1em;margin:14px 0 8px;color:var(--lav)}
+.rpl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.rpl>b{flex:0 0 100%;font-weight:400;color:var(--sakura);font-size:18px;letter-spacing:.1em}
+.rpb{font-size:17px;padding:5px 12px}
+.rpb.lock{opacity:.45;cursor:default}
+.rpe{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fml{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(185,169,255,.3);background:rgba(255,255,255,.03)}
+.fml>b{display:block;font-weight:400;color:var(--sakura);font-size:18px;letter-spacing:.1em;margin-bottom:8px}
+.fmc,.fme{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.fme{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(185,169,255,.3)}
+.fmn{padding:3px 12px;border-radius:999px;border:1.5px solid rgba(185,169,255,.35);font-size:16px;color:rgba(233,227,255,.5)}
+.fmn.on{border-color:var(--lav);color:var(--paper);background:rgba(185,169,255,.14)}
+.fmn.end{border-radius:8px}.fmn.end.on{border-color:var(--gold);color:var(--gold);background:rgba(255,216,138,.1)}
+.fmc .fmn+.fmn::before{content:'› ';opacity:.5}
+#stage.mob .rpb,#stage.mob .fmn{font-size:21px}#stage.mob .rpl>b,#stage.mob .fml>b{font-size:22px}
+
+/* v26：演出 */
+#fk{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7}
+#fk.go{animation:fkgo 1.4s ease-in-out}
+@keyframes fkgo{0%{opacity:0}40%,60%{opacity:1}100%{opacity:0}}
+#stage.fxbw .bg,#stage.fxbw #spr,#stage.fxbw #npc{filter:grayscale(1) contrast(1.05)}
+#stage.fxbars::before,#stage.fxbars::after{content:'';position:absolute;left:0;right:0;height:9%;background:#000;z-index:6;pointer-events:none}
+#stage.fxbars::before{top:0}#stage.fxbars::after{bottom:0}
+#stage.pulse{animation:pulse .6s ease-out}
+@keyframes pulse{0%,100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(var(--sc))}30%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(calc(var(--sc) * 1.025))}}
+@media (prefers-reduced-motion:reduce){#stage.pulse,#fk.go{animation:none}}

@@ -1,13 +1,11 @@
 /* ===== B线：超自然现象研究会 · 性转线 ===== */
 lab('B_start');
 ACH('occult');
-IF(function(v){return v.soda==1&&v.early!=1},'B_in');
 OFF();
 BG('09_club_room');
 MU('Mysterious1');
-IF(function(v){return v.early==1},'sdc1');
 CAP('第五章','第七号试验品');
-lab('sdc1');
+IF(function(v){return v.clubVisit==1},'B_again');      /* 第二章已来参观过：不再重复自我介绍 */
 N('超自然现象研究会的活动室，窗帘拉得严严实实，桌上摆着水晶球、罗盘，和一只塑料招财猫。');
 N('墙上贴着一张海报：《学院路校园七大不可思议》。');
 NP('yxk','hap');
@@ -23,6 +21,19 @@ N('馨桐滔滔不绝地讲起了七大怪谈：厕所第四隔间、半夜自�
 N('讲到一半，她拍了拍额头。');
 X('刘馨桐','哎呀，我的记录本落在天台了。你们等我一下，千万别碰桌上那瓶汽水。');
 X('刘馨桐','那是我的第七号试验品——"阴阳调和型"，还没完成，不要喝。');
+GO('B_join');
+lab('B_again');
+N('这是你第二次推开研究会活动室的门。桌上那瓶冒着细小气泡的汽水，还在老地方。');
+CY('sch','nrm');
+NP('yxk','hap');
+X('杨小焜','你来啦！正式入会手续办一下，别的都不用管。');
+NP('lxt','ann','r');
+X('刘馨桐','常一江，别睡！……哎呀，我的记录本落在天台了。你们等我一下，千万别碰桌上那瓶汽水。');
+X('刘馨桐','那是第七号试验品，还没完成，不要喝！');
+lab('B_join');
+SET(function(v){v.bvar=(v.sex==='g'||v.soda==1)?1:1+Math.floor(Math.random()*3)});
+IF(function(v){return v.bvar==2},'B2_start');
+IF(function(v){return v.bvar==3},'B3_start');
 NPOFF();
 N('馨桐风风火火地出去了，杨小焜也抱着手电追了出去帮忙找。活动室里陷入安静。');
 CYE('nrm');
@@ -57,6 +68,7 @@ C('……？');
 N('活动室里，什么都没有发生。');
 CYE('nrm');
 C('……没事嘛。');
+NP('lxt','nrm');
 X('刘馨桐','我回来了！记录本找到了——');
 X('刘馨桐','……常一江同学，桌上的汽水呢？');
 C('喝完了。桂花味。');
@@ -72,9 +84,7 @@ OFF();
 /* ---- 变性后的第一天 ---- */
 BG('07_school_gate_sakura');
 MU('Funny1');
-IF(function(v){return v.early==1},'sdc2');
 CAP('第六章','某个早晨');
-lab('sdc2');
 N('第二天清晨，校门口。你比平时早到了十分钟，因为实在放心不下。');
 N('远远地，一个穿着校服的身影走了过来。校服的袖子长得盖住了手，裤脚拖在地上。');
 N('长发垂过了肩膀，头发上别着一枚"X"形的发卡。');
@@ -115,7 +125,7 @@ N('常一江默默掏出了学生证，上面是一张剃着板寸的男生照�
 X('保安大爷','……这个是你亲戚？');
 CH([
  {t:'「这是他表妹！来替他送作业的！」',f:function(v){v.chaos+=1;v.cover='cousin'},l:'gg1'},
- {t:'「大爷，这就是常一江本人！」',f:function(v){v.chaos+=2;v.aff+=0},l:'gg2',rnd:[.25,'gg2x']},
+ {t:'「大爷，这就是常一江本人！」',f:function(v){v.chaos+=2;HURT(v,2)},l:'gg2',rnd:[.25,'gg2x']},
  {t:'拉着她就跑',f:function(v){v.chaos+=1;v.aff+=1},l:'gg3'}
 ]);
 lab('gg1');
@@ -150,6 +160,7 @@ OFF();
 BG('01_classroom_day');
 MU('Funny1');
 N('教室里，所有人的目光都在这一刻集中。');
+NP('ljy','nrm');
 X('李佳瑜','……');
 X('李佳瑜','啊啊啊啊啊——！！');
 CY('sch','irr');
@@ -157,7 +168,8 @@ X('胡老师','怎么了？……这位同学，你是？');
 CH([
  {t:'「老师，她是常一江的……双胞胎妹妹。」',f:function(v){v.chaos+=1;v.aff+=0},l:'cl1'},
  {t:'「她是新转来的学生！」',f:function(v){v.chaos+=1},l:'cl2'},
- {t:'「老师，真相是……他喝了社长的汽水。」',f:function(v){v.chaos+=2;v.aff+=1},l:'cl3'}
+ {t:'「老师，真相是……他喝了社长的汽水。」',f:function(v){v.chaos+=2;v.aff+=1},l:'cl3'},
+ {t:'「老师，她就是个路过的，我不认识。」',f:function(v){HURT(v,3)},l:'cl_n'}
 ]);
 lab('cl1');
 X('胡老师','哦——双胞胎。难怪这么像。');
@@ -209,8 +221,9 @@ C('我男篮的！');
 X('赵子一','这手感，是天生的！我们女篮缺的就是你！');
 CH([
  {t:'「去女篮试试吧，说不定是新机会。」',f:function(v){v.aff+=1;v.chaos+=1},l:'pe1'},
- {t:'「子一，她是男篮的。」',f:function(v){v.aff+=2},l:'pe2'},
- {t:'替她回答：「我们再考虑一下。」',f:function(v){v.aff+=1},l:'pe3'}
+ {t:'「子一，她是男篮的。」',f:function(v){v.aff+=3},l:'pe2'},
+ {t:'替她回答：「我们再考虑一下。」',f:function(v){v.aff+=1},l:'pe3'},
+ {t:'「去吧去吧，反正你现在这样也没别的出路。」',f:function(v){HURT(v,3)},l:'pe_n'}
 ]);
 lab('pe1');
 CYE('dis');
@@ -241,14 +254,13 @@ OFF();
 /* ---- 校医室 ---- */
 BG('08_infirmary');
 MU('Mysterious1');
-IF(function(v){return v.early==1},'sdc3');
 CAP('第七章','不科学的解决方案');
-lab('sdc3');
 N('放学后，你们被刘馨桐"押送"到了校医室。');
 X('林医生','体温正常，血压正常，视力正常，听力正常。');
 X('林医生','……体检报告上，唯一不正常的，是性别栏。');
 CY('sch','dis');
 C('这个结论我也能写。');
+NP('lxt','nrm');
 X('刘馨桐','都给我听好了，别插嘴！让我解释一下。第七号试验品——"阴阳调和型汽水"，会让饮用者的"性别属性"翻转。');
 X('刘馨桐','要变回来，有一个仪式，在满月之夜，于操场中央举行。');
 X('刘馨桐','需要三样材料：【天台的晨露】、【图书馆最古老的书签】、【体育馆里的第一个进球】。');
@@ -282,9 +294,10 @@ CYE('dis');
 C('……我是男生。');
 X('服装店店员','好好好，试衣间在里面，慢慢挑哦～');
 CH([
- {t:'帮她挑一套舒服的便服',f:function(v){v.aff+=2;v.outfit=1},l:'sh1'},
+ {t:'帮她挑一套舒服的便服',f:function(v){v.aff+=3;v.outfit=1},l:'sh1'},
  {t:'让她自己挑，你在外面等',f:function(v){v.aff+=1;v.outfit=1},l:'sh2'},
- {t:'递上店员推荐的“少女系套装”',f:function(v){v.aff+=1;v.chaos+=1;v.outfit=2},l:'sh3'}
+ {t:'递上店员推荐的“少女系套装”',f:function(v){v.aff+=1;v.chaos+=1;v.outfit=2},l:'sh3'},
+ {t:'「随便买一件得了，别浪费我时间。」',f:function(v){HURT(v,2)},l:'sh_n'}
 ]);
 lab('sh1');
 N('你挑了一件宽松的连帽衫和运动长裤，大小刚好。');
@@ -312,17 +325,6 @@ C('……嗯。看起来，还不赖。');
 N('她没有说“别告诉别人”。你也没有。');
 OFF();
 
-IF(function(v){return v.early==1},'sd_back');
-GO('B_mat');
-lab('B_in');
-OFF();
-BG('09_club_room');
-MU('Mysterious1');
-X('刘馨桐','正式入会！仪式要三样材料，清单我贴墙上了。这次，我保证标签贴得清清楚楚。');
-CY('sch','irr');
-C('……所以，我能不能不变回去，也是可以考虑的？');
-X('刘馨桐','那是最后一刻才能做的决定。先把材料集齐！');
-OFF();
 lab('B_mat');
 /* ---- 三件材料 ---- */
 BG('04_school_rooftop');
@@ -334,7 +336,8 @@ C('露水……要怎么收集？');
 CH([
  {t:'等到日出，用豆浆杯小心接露水',f:function(v){v.items++;v.i1=1;v.aff+=1},l:'it1a'},
  {t:'用喷雾瓶冒充露水',f:function(v){v.chaos+=2},l:'it1b'},
- {t:'爬上水塔把露水刮下来',f:function(v){v.items++;v.i1=1;v.chaos+=1},l:'it1c'}
+ {t:'爬上水塔把露水刮下来',f:function(v){v.items++;v.i1=1;v.chaos+=1},l:'it1c'},
+ {t:'「大半夜的，谁等得了？你自己去吧。」',f:function(v){HURT(v,3)},l:'it1_n'}
 ]);
 lab('it1a');
 CYE('hap');
@@ -360,9 +363,10 @@ N('第二站：图书馆。最古老的书签，据说夹在一本无人借阅�
 CY('sch','nrm');
 X('管理员','……你们找什么？');
 CH([
- {t:'老实借书、登记',f:function(v){v.items++;v.i2=1;v.aff+=0},l:'it2a'},
+ {t:'老实借书、登记',f:function(v){v.items++;v.i2=1;v.aff+=1},l:'it2a'},
  {t:'趁管理员不注意，偷偷抽走书签',f:function(v){v.items++;v.i2=1;v.chaos+=2},l:'it2b'},
- {t:'让常一江上前卖个萌',f:function(v){v.items++;v.i2=1;v.aff+=1;v.chaos+=1},l:'it2c'}
+ {t:'让常一江上前卖个萌',f:function(v){v.items++;v.i2=1;v.aff+=1;v.chaos+=1},l:'it2c'},
+ {t:'「书都不会借，你还能干什么？」',f:function(v){HURT(v,3)},l:'it2_n'}
 ]);
 lab('it2a');
 X('管理员','借阅期七天，到期不还要罚款。');
@@ -395,7 +399,7 @@ C('球场空了。要在今天傍晚，投进"第一个球"。');
 CH([
  {t:'让常一江来投',f:function(v){v.items++;v.i3=1;v.aff+=1},l:'it3a'},
  {t:'你来投，她负责接球',f:function(v){v.items++;v.i3=1},l:'it3b'},
- {t:'两人一起，手握着球投',f:function(v){v.items++;v.i3=1;v.aff+=2},l:'it3c'},
+ {t:'两人一起，手握着球投',f:function(v){v.items++;v.i3=1;v.aff+=3},l:'it3c'},
  {t:'直接把球放进篮筐里',f:function(v){v.chaos+=1},l:'it3d',rnd:[.3,'it3d_ok']}
 ]);
 lab('it3a');
@@ -437,9 +441,10 @@ CY('sch','dis');
 C('……我，该站哪边？');
 N('全班的目光，齐刷刷地落在你们身上。');
 CH([
- {t:'陪她站在女生那一队',f:function(v){v.aff+=2},l:'gs1'},
- {t:'陪她站在男生那一队',f:function(v){v.aff+=2},l:'gs2'},
- {t:'喊：「她站中间！自成一队！」',f:function(v){v.aff+=1;v.chaos+=1},l:'gs3',rnd:[.3,'gs3x']}
+ {t:'陪她站在女生那一队',f:function(v){v.aff+=3},l:'gs1'},
+ {t:'陪她站在男生那一队',f:function(v){v.aff+=3},l:'gs2'},
+ {t:'喊：「她站中间！自成一队！」',f:function(v){v.aff+=1;v.chaos+=1},l:'gs3',rnd:[.3,'gs3x']},
+ {t:'假装不认识，往人群后面缩',f:function(v){HURT(v,4)},l:'gs_n'}
 ]);
 lab('gs1');
 CYE('shy');
@@ -461,17 +466,8 @@ SET(function(v){v.aff+=2});
 lab('gs_end');
 N('那天，她在操场边坐了很久。你把一瓶水放在她旁边，没有说话。');
 OFF();
-IF(function(v){return v.rain!=1},'bx_skip');
-BG('09_club_room');
-MU('Mysterious1');
-N('雨后的研究会活动室，窗台上还挂着水珠。刘馨桐把一块白板推到你们面前。');
-X('刘馨桐','我整理了“汽水效应”的数据：心率超过一百二十时，身体会出现不稳定闪变。');
-CY('rst','sur');
-C('……所以，我之前在街上突然变回去，不是偶然？');
-X('刘馨桐','是心跳。或者说——是某个人让你心跳加速的次数。');
-N('她意味深长地扫了你一眼。杨小焜在角落里疯狂记笔记。');
-SET(function(v){v.knowFlick=1;v.aff+=1});
-OFF();
+GO('B_extra');
+lab('B_flick');
 lab('bx_skip');
 BG('ct_street');
 MU('Funny1');
@@ -490,8 +486,9 @@ TS();
 CY('rst','dis');
 C('……又变回去了。这具身体，到底有没有尊重过我的意见。');
 CH([
- {t:'抓住她的手：「别怕，我在。」',f:function(v){v.aff+=2},l:'fl1',rnd:[.2,'fl_x']},
- {t:'打趣：「看来它挺喜欢你这个样子。」',f:function(v){v.aff+=1},l:'fl2'}
+ {t:'抓住她的手：「别怕，我在。」',f:function(v){v.aff+=3},l:'fl1',rnd:[.2,'fl_x']},
+ {t:'打趣：「看来它挺喜欢你这个样子。」',f:function(v){v.aff+=1},l:'fl2'},
+ {t:'退后一步：「……你、你别碰我。」',f:function(v){HURT(v,3)},l:'fl_n'}
 ]);
 lab('fl1');
 CYE('shy');
@@ -514,9 +511,23 @@ C('这个“喜欢”，我拒绝接受。');
 GO('fl_end');
 lab('fl_end');
 OFF();
+IF(function(v){return v.rain!=1},'bx_skip2');
+BG('09_club_room');
+MU('Mysterious1');
+N('雨后的研究会活动室，窗台上还挂着水珠。刘馨桐把一块白板推到你们面前。');
+NP('lxt','nrm');
+X('刘馨桐','我整理了“汽水效应”的数据：心率超过一百二十时，身体会出现不稳定闪变。');
+CY('rst','sur');
+C('……所以，我刚才在街上突然变回去，不是偶然？');
+X('刘馨桐','是心跳。或者说——是某个人让你心跳加速的次数。');
+N('她意味深长地扫了你一眼。杨小焜在角落里疯狂记笔记。');
+SET(function(v){v.knowFlick=1;v.aff+=1});
+OFF();
+lab('bx_skip2');
 BG('ct_cafe');
 MU('Mysterious1');
 N('满月前夜，刘馨桐把你们约到小镇咖啡馆，说是“最终风险评估”。');
+NP('lxt','nrm');
 X('刘馨桐','我算过了。仪式有三种结果：变回去、留下来……还有第三种，我也不知道。');
 CY('rst','nrm');
 C('第三种是什么？');
@@ -529,7 +540,7 @@ MSG('研究会群 · 刘馨桐',[
  ['C','那我带两杯']
 ]);
 CH([
- {t:'「不管结果怎样，我都在。」',f:function(v){v.aff+=2},l:'pb1'},
+ {t:'「不管结果怎样，我都在。」',f:function(v){v.aff+=3},l:'pb1'},
  {t:'「我想让你自己决定。」',f:function(v){v.aff+=1},l:'pb2'}
 ]);
 lab('pb1');
@@ -542,7 +553,7 @@ C('……好。我会好好想。');
 GO('pb_end');
 lab('pb_end');
 OFF();
-GO('B_extra');
+GO('B_full');
 lab('B_full');
 BG('10_school_night');
 MU('Mysterious1');
@@ -552,7 +563,8 @@ CY('sch','nrm');
 C('怎么进去？');
 CH([
  {t:'去门卫室，诚恳地说明情况',f:function(v){v.aff+=1},l:'ni1'},
- {t:'翻墙',f:function(v){v.chaos+=2},l:'ni2'}
+ {t:'翻墙',f:function(v){v.chaos+=2},l:'ni2'},
+ {t:'「翻墙的事你自己扛，我可不陪你。」',f:function(v){HURT(v,3)},l:'ni_n'}
 ]);
 lab('ni1');
 X('保安大爷','……又是你们。进去吧，一个小时。');
@@ -583,6 +595,7 @@ lab('ritual');
 BG('10_school_night');
 MU('Mysterious1');
 N('操场中央，馨桐用粉笔画了一个巨大的圆，圆里是歪歪扭扭的符号，旁边摆着招财猫。');
+NP('lxt','nrm');
 X('刘馨桐','材料齐了吗？');
 N('三样材料放在圆心。月光落在它们身上，泛起淡淡的光。');
 X('刘馨桐','仪式有两个版本：标准版，和我昨晚改进的豪华加强版。');
@@ -611,6 +624,7 @@ CYE('nrm');
 C('……要决定了吗。');
 N('她站在圆心，月光把她的影子拉得很长。');
 C('你，想要怎样。');
+IF(function(v){return WORST(v,true)},'worst_run');
 CH([
  {t:'「变回去吧，你更想做回你自己。」',f:function(v){v.choice='back'},l:'dc_back'},
  {t:'「就这样吧，我不介意。」',f:function(v){v.choice='stay'},l:'dc_stay'},

@@ -2,6 +2,8 @@
 lab('C_start');
 ACH('shop');
 OFF();
+SET(function(v){v.cvar=(v.sex==='g')?1:1+Math.floor(Math.random()*2)});
+IF(function(v){return v.cvar==2},'C2_start');
 BG('ct_street');
 MU('Healing1');
 CAP('第五章','凌晨四点');
@@ -12,6 +14,7 @@ C('……你真的来了。');
 P('不是说好了吗，社会实践。');
 CYE('hap');
 C('来，围裙。别碰那口大锅，那是爷爷的命。');
+NP('gp','nrm');
 X('常爷爷','小同学，会磨豆子吗？不会？那正好，一江，教人家！');
 N('磨盘一圈一圈地转。你扶着磨柄，他往里添豆，节奏稍微一乱，豆浆就溅了你一脸。');
 MG('磨豆浆','跟着磨盘的节奏，在粉色区域点击！',5);
@@ -20,9 +23,10 @@ X('常爷爷','好手艺！这孩子，有天赋！');
 SET(function(v){v.aff+=1;v.grind=1});
 lab('gr_c');
 CH([
- {t:'跟着他的节奏，慢慢来',f:function(v){v.aff+=2},l:'cs1'},
+ {t:'跟着他的节奏，慢慢来',f:function(v){v.aff+=3},l:'cs1'},
  {t:'偷偷加快，想显得很能干',f:function(v){v.aff+=1;v.chaos+=1},l:'cs2'},
- {t:'边磨边问他小时候的事',f:function(v){v.aff+=2},l:'cs3'}
+ {t:'边磨边问他小时候的事',f:function(v){v.aff+=3},l:'cs3'},
+ {t:'「磨豆子？这活也太土了吧。」',f:function(v){HURT(v,2)},l:'cs_n'}
 ]);
 lab('cs1');
 CYE('shy');
@@ -43,20 +47,23 @@ GO('cs_end');
 lab('cs_end');
 N('天蒙蒙亮，第一批客人推门进来。你们并排站在柜台后面，围裙的带子系成了同一个结。');
 OFF();
-BG('ct_cafe');
+BG('ct_street');
 MU('Playful1');
 N('下午，铺子里来了一位不速之客。');
+NP('lxt','nrm');
 X('刘馨桐','我是研究会社长刘馨桐！为了经费，我来做“桂花味特色产品”的跨界合作！');
 X('刘馨桐','这是我的第七号……不，第八号试验品，桂花糖浆。绝对安全！（小声）理论上。');
 CY('rst','dis');
 C('社长，你上次说“绝对安全”，我变成了女生。');
 P('……上次？');
 C('……我是说，你上次说那句话，我就觉得不安全。');
+NP('gp','nrm');
 X('常爷爷','桂花味豆浆！好主意，一江，试试！');
 CH([
  {t:'拦住他：「别，社长的东西不能喝！」',f:function(v){v.aff+=1},l:'cf1'},
- {t:'陪他一起尝一口，有难同当',f:function(v){v.aff+=3;v.chaos+=1},l:'cf2'},
- {t:'让常爷爷先尝',f:function(v){v.chaos+=2},l:'cf3'}
+ {t:'陪他一起尝一口，有难同当',f:function(v){v.aff+=5;v.chaos+=1},l:'cf2'},
+ {t:'让常爷爷先尝',f:function(v){v.chaos+=2},l:'cf3'},
+ {t:'「喝了变不回来，到时候别赖我。」',f:function(v){HURT(v,3)},l:'cf_n'}
 ]);
 lab('cf1');
 CYE('irr');
@@ -103,6 +110,7 @@ CYE('irr');
 C('他已经把“常记豆浆·新掌柜”的牌子写好了。');
 N('开张不到一小时，整条街的阿姨都知道了。');
 X('隔壁阿姨','哎呀，一江变小姑娘啦！来，多吃点，姨给你加蛋！');
+NP('zny','nrm');
 X('张宁远','（路过）我的天，我今天的第一单是见证奇迹！我要拍照！');
 CYE('ann');
 C('敢拍，我就让你一个月吃不到豆浆。');
@@ -113,9 +121,10 @@ MSG('班级群 · 李佳瑜',[
  ['C','我在小镇到处都有眼线😎']
 ]);
 CH([
- {t:'帮她挡住镜头：「今天不营业拍摄！」',f:function(v){v.aff+=2},l:'cn1'},
+ {t:'帮她挡住镜头：「今天不营业拍摄！」',f:function(v){v.aff+=3},l:'cn1'},
  {t:'配合李佳瑜，给她摆个营业姿势',f:function(v){v.aff+=1;v.chaos+=1},l:'cn2'},
- {t:'不插手，让她自己处理',f:function(v){v.aff+=1},l:'cn3'}
+ {t:'不插手，让她自己处理',f:function(v){v.aff+=1},l:'cn3'},
+ {t:'「让她拍，反正出名也不是坏事。」',f:function(v){HURT(v,3)},l:'cn_n'}
 ]);
 lab('cn1');
 CYE('shy');
@@ -138,6 +147,7 @@ OFF();
 IF(function(v){return v.fr<4||!v.seen.cafe},'cl_skip');
 BG('ct_cafe');
 MU('Playful1');
+NP('zny','nrm');
 X('张宁远','我宣布：常记豆浆 × 桂花咖啡，联名限定！');
 CY('rst','sur');
 C('……我反对。我的豆浆不和咖啡谈恋爱。');
@@ -177,9 +187,10 @@ CYE('shy');
 C('我有时候会想，这个“我”，是我吗。');
 C('我是一江，也是丫头。是常记的孙子，也是新掌柜。');
 CH([
- {t:'「你是你。不管是什么样子。」',f:function(v){v.aff+=3},l:'cw1'},
- {t:'「那就两个都当。我陪着你。」',f:function(v){v.aff+=3},l:'cw2'},
- {t:'递给她一杯热豆浆，什么也不说',f:function(v){v.aff+=2},l:'cw3'}
+ {t:'「你是你。不管是什么样子。」',f:function(v){v.aff+=5},l:'cw1'},
+ {t:'「那就两个都当。我陪着你。」',f:function(v){v.aff+=5},l:'cw2'},
+ {t:'递给她一杯热豆浆，什么也不说',f:function(v){v.aff+=3},l:'cw3'},
+ {t:'「想那么多干嘛，你就是想太多了。」',f:function(v){HURT(v,3)},l:'cw_n'}
 ]);
 lab('cw1');
 CYE('sur');
@@ -212,6 +223,7 @@ N('你们冲进后院，一袋袋黄豆正在漏雨的棚子下，岌岌可危�
 MG('抢救黄豆','在粉色区域点击，把豆袋一袋袋搬进屋里！',6);
 IF(function(v){return v.mg>=4},'tp_ok');
 N('抢救不完全——好几袋黄豆泡了水。');
+NP('gp','nrm');
 X('常爷爷','没事，豆子没了，人没事就行。');
 SET(function(v){v.chaos+=1});
 GO('tp_end');
@@ -221,11 +233,13 @@ SET(function(v){v.aff+=2;v.stormOK=1});
 lab('tp_end');
 OFF();
 BG('cg_storm');
+CY('rst','sur');
 N('风雨拍打着窗，你们三个人围着炉子喝热豆浆。她的手还在微微发抖。');
 CH([
- {t:'握住她的手',f:function(v){v.aff+=2},l:'tw1'},
+ {t:'握住她的手',f:function(v){v.aff+=3},l:'tw1'},
  {t:'给她披上毛巾',f:function(v){v.aff+=1},l:'tw2'},
- {t:'讲了一个很冷的笑话',f:function(v){v.aff+=1;v.chaos+=1},l:'tw3'}
+ {t:'讲了一个很冷的笑话',f:function(v){v.aff+=1;v.chaos+=1},l:'tw3'},
+ {t:'低头玩手机：「雨大，等停了再说。」',f:function(v){HURT(v,3)},l:'tw_n'}
 ]);
 lab('tw1');
 CYE('shy');
@@ -254,9 +268,10 @@ CYE('shy');
 C('我想了很久。……要不要找社长，把这一切变回去。');
 C('可是，现在的我，站在这里，看海，看你。这样好像，也不坏。');
 CH([
- {t:'「不管你是什么样子，我喜欢你。」',f:function(v){v.aff+=4},l:'cb1'},
- {t:'「不着急，我们可以慢慢想。」',f:function(v){v.aff+=2},l:'cb2'},
- {t:'牵起她的手，什么也不说',f:function(v){v.aff+=3},l:'cb3'}
+ {t:'「不管你是什么样子，我喜欢你。」',f:function(v){v.aff+=6},l:'cb1'},
+ {t:'「不着急，我们可以慢慢想。」',f:function(v){v.aff+=3},l:'cb2'},
+ {t:'牵起她的手，什么也不说',f:function(v){v.aff+=5},l:'cb3'},
+ {t:'「海边也没什么好看的，就是水多。」',f:function(v){HURT(v,3)},l:'cb_n'}
 ]);
 lab('cb1');
 CYE('sur');
@@ -272,6 +287,7 @@ C('……手，是凉的。……我的也是。');
 GO('cb_end');
 lab('cb_end');
 AT('',[[0,'海风吹过来，你们并排站着，谁都没有先说话。'],[SOY_MID,'海浪一遍遍涌上来。{她}悄悄把手往你这边挪了一点，又假装在看远处。'],[SOY_TOP,'{她}转过头看你，眼里映着海面最后的光：“……我有话想说。不是玩笑。”']]);
+IF(function(v){return WORST(v,true)},'worst_run');
 IF(function(v){return v.aff>=SOY_TOP&&v.sea==1&&v.bake==1&&v.grind==1&&v.ticket>=1&&v.fr>=4&&v.stall==1&&v.mgt>=10},'e12_start');
 IF(function(v){return v.aff>=SOY_MID||(v.aff>=SOY_MID-4&&(v.mgt>=8||v.stormOK==1))},'e10_start');
 GO('e11_start');

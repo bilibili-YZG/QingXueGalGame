@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>学院路物语</title>
 <meta name="description" content="清华附中学院路学校校园恋爱冒险：高二(4)班的转学生，与同桌常一江的一年。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,19 +21,20 @@
   <div class="bg" id="bg0"></div><div class="bg" id="bg1"></div>
   <div id="npc"><img id="npi" alt=""></div>
   <div id="spr"><div class="sh"></div><img id="si0" alt=""><img id="si1" alt=""></div>
-  <div id="fl"></div>
+  <div id="fl"></div><div id="fk"></div>
   <div id="hud" role="button" tabindex="0" aria-label="查看好感度"><i>♥</i><b id="hudn">0</b><span id="hudl"></span></div>
-  <div id="box"><div id="nm"></div><div id="tx"></div><div id="nx">▼</div></div>
+  <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
+  <div id="box"><div id="nm" aria-hidden="true"></div><div id="tx" aria-hidden="true"></div><div id="nx">▼</div></div>
   <div id="menu">
-    <button class="mb" id="mAff">好感</button><button class="mb mx" id="mLog">日志</button><button class="mb" id="mAuto">自动</button><button class="mb" id="mSkip">快进</button><button class="mb mx" id="mSave">存档</button><button class="mb mx" id="mLoad">读档</button><button class="mb mx" id="mAch">成就</button><button class="mb mx" id="mSet">设置</button><button class="mb mx" id="mHide">隐藏</button><button class="mb mx" id="mTitle">标题</button><button class="mb" id="mMore">☰ 菜单</button>
+    <button class="mb" id="mAff">好感</button><button class="mb mx" id="mLog">日志</button><button class="mb" id="mAuto">自动</button><button class="mb" id="mSkip">快进</button><button class="mb mx" id="mRw">回溯</button><button class="mb mx" id="mSave">存档</button><button class="mb mx" id="mLoad">读档</button><button class="mb mx" id="mAch">成就</button><button class="mb mx" id="mSet">设置</button><button class="mb mx" id="mHide">隐藏</button><button class="mb mx" id="mTitle">标题</button><button class="mb" id="mMore">☰ 菜单</button>
   </div>
   <div id="chs"></div>
   <div id="cap"><small id="cA"></small><b id="cB"></b><i></i></div>
   <div id="big"><span id="bigt"></span></div>
 
   <div id="qm"><div class="g">
-    <button data-q="mLog">日志</button><button data-q="mSave">存档</button><button data-q="mLoad">读档</button><button data-q="mAch">成就</button>
-    <button data-q="mSet">设置</button><button data-q="mHide">隐藏</button><button data-q="mTitle">标题</button><button data-q="">返回</button>
+    <button data-q="mLog">日志</button><button data-q="mRw">回溯</button><button data-q="mSave">存档</button><button data-q="mLoad">读档</button><button data-q="mAch">成就</button>
+    <button data-q="mSet">设置</button><button data-q="exFile">备份</button><button data-f="qs">快存</button><button data-f="ql">快读</button><button data-q="mHide">隐藏</button><button data-q="mTitle">标题</button><button data-q="">返回</button>
   </div></div>
 
   <div class="scr on" id="title">
@@ -43,10 +46,12 @@
       <button class="btn" id="bCont">继续游戏</button>
       <button class="btn" id="bLoad">读取存档</button>
       <button class="btn" id="bEnd">结局一览</button>
+      <button class="btn" id="bMem">鉴赏</button>
       <button class="btn" id="bAch">成就</button>
       <button class="btn" id="bSet">设置</button>
     </div>
     <div class="ft" id="tft"></div>
+    <div id="ldbar" aria-hidden="true"><i></i></div>
   </div>
 
   <div class="scr" id="setup"><div class="panel">
@@ -57,9 +62,12 @@
     <div class="row"><button class="btn" id="sGo" style="width:260px">进入学院路</button><button class="btn" id="sBack" style="width:200px">返回</button></div>
   </div></div>
 
-  <div class="scr" id="log"><div class="panel"><button class="mb x" data-close="log">关闭 ✕</button><h2>对话日志</h2><div id="logl"></div></div></div>
-  <div class="scr" id="sl"><div class="panel"><button class="mb x" data-close="sl">关闭 ✕</button><h2 id="slh">存档</h2><div class="slots" id="slots"></div></div></div>
-  <div class="scr" id="gal"><div class="panel"><button class="mb x" data-close="gal">关闭 ✕</button><h2>结局一览</h2><div class="hint" id="galc" style="margin-bottom:16px"></div><div class="gal" id="galg"></div></div></div>
+  <div class="scr" id="log"><div class="panel"><button class="mb x" data-close="log">关闭 ✕</button><h2>对话日志</h2><div class="hint" style="margin-bottom:12px">点击带 ↶ 的句子，可以回到那一句重新读（只保留最近 40 句）。</div><div id="logl"></div></div></div>
+  <div class="scr" id="rw"><div class="panel"><button class="mb x" data-close="rw">关闭 ✕</button><h2>回溯</h2><div class="hint" id="rwh" style="margin-bottom:16px"></div><div id="rwl"></div></div></div>
+  <div class="scr" id="sl"><div class="panel"><button class="mb x" data-close="sl">关闭 ✕</button><h2 id="slh">存档</h2><div class="slpg" id="slpg"></div><div class="slots" id="slots"></div><div class="slbar"><button class="mb" id="slEx">导出存档</button><button class="mb" id="slIm">导入存档</button></div></div></div>
+  <div class="scr" id="gal"><div class="panel"><button class="mb x" data-close="gal">关闭 ✕</button><h2>结局一览</h2><div class="hint" id="galc" style="margin-bottom:10px"></div><div class="galbar"><span>未解锁结局的提示：</span><span class="seg" id="galTip"><button data-v="0">隐藏</button><button data-v="1">模糊</button><button data-v="2">完整</button></span></div><div class="vmap" id="galv"></div><div class="gal" id="galg"></div></div></div>
+  <div class="scr" id="mem"><div class="panel"><button class="mb x" data-close="mem">关闭 ✕</button><h2>鉴赏</h2><div class="slpg" id="memTabs"><button class="mb" data-t="1">CG</button><button class="mb" data-t="2">音乐</button><button class="mb" data-t="3">回想</button><button class="mb" data-t="4">流程图</button></div><div class="hint" id="memc" style="margin-bottom:14px"></div><div id="memg"></div></div></div>
+  <div id="cgv" role="dialog" aria-label="CG 大图"></div>
   <div class="scr" id="achp"><div class="panel"><button class="mb x" data-close="achp">关闭 ✕</button><h2>成就</h2><div class="hint" id="achc"></div><div class="prog"><i id="achb"></i></div><div class="ach" id="achg"></div></div></div>
 
   <div class="scr" id="affp"><div class="panel">
@@ -94,7 +102,9 @@
     </div>
     <div>
       <div class="pane on" id="pS">
-        <div class="opt"><label for="vol">音乐音量</label><div class="rng"><input type="range" id="vol" min="0" max="100"><span class="val" id="volv"></span></div></div>
+        <div class="opt"><label for="vol">总音量</label><div class="rng"><input type="range" id="vol" min="0" max="100"><span class="val" id="volv"></span></div></div>
+        <div class="opt"><label for="bgv">音乐</label><div class="rng"><input type="range" id="bgv" min="0" max="100"><span class="val" id="bgvv"></span></div></div>
+        <div class="opt"><label for="sev">音效</label><div class="rng"><input type="range" id="sev" min="0" max="100"><span class="val" id="sevv"></span></div></div>
         <div class="opt"><span>静音</span><div class="seg" data-k="mute"><button data-v="0">关</button><button data-v="1">开</button></div></div>
         <div class="opt"><span>切换后台</span><div class="seg" data-k="bgPause"><button data-v="1">自动暂停</button><button data-v="0">继续播放</button></div></div>
         <div class="opt"><span>正在播放</span><span id="nowp">—</span></div>
@@ -114,23 +124,33 @@
         <div class="opt" id="fsRow"><span>全屏</span><div><button class="dbtn" id="fsB">进入全屏</button></div></div>
       </div>
       <div class="pane" id="pP">
+        <div class="opt"><span>预设方案</span><div id="presets"><button class="dbtn" data-p="def">默认</button> <button class="dbtn" data-p="read">阅读舒适</button> <button class="dbtn" data-p="quiet">安静省电</button> <button class="dbtn" data-p="fast">快速重玩</button></div></div>
         <div class="opt"><span>快进范围</span><div class="seg" data-k="skipAll"><button data-v="0">仅已读</button><button data-v="1">全部</button></div></div>
         <div class="opt"><span>遇到选项后</span><div class="seg" data-k="keepMode"><button data-v="0">停止自动/快进</button><button data-v="1">保持</button></div></div>
         <div class="opt"><span>好感徽章</span><div class="seg" data-k="hud"><button data-v="1">显示</button><button data-v="0">隐藏</button></div></div>
         <div class="opt"><span>数值变化提示</span><div class="seg" data-k="afft"><button data-v="1">显示</button><button data-v="0">隐藏</button></div></div>
         <div class="opt"><span>已读文字</span><div class="seg" data-k="rdc"><button data-v="1">变淡显示</button><button data-v="0">不区分</button></div></div>
+        <div id="hintBox" style="display:none"><div class="opt"><span>伤人选项提示</span><div class="seg" data-k="hint"><button data-v="0">关</button><button data-v="1">⚠ 标出</button><button data-v="2">⚠ 含扣分</button></div></div><div class="hint">通关任意结局后解锁。开启后，会在他心里留下裂痕的选项后面标 ⚠。这等于直接告诉你哪个是坏选项，建议二周目、想刷完美结局时再开。只识别直接造成裂痕的选项。</div></div>
       </div>
       <div class="pane" id="pD">
+        <div class="opt"><span>离线游玩</span><div><span id="offSt" style="margin-right:10px">—</span><button class="dbtn" id="offBtn">下载全部资源</button></div></div>
+        <div class="opt"><span>备份提醒</span><div class="seg" data-k="bk"><button data-v="1">开</button><button data-v="0">关</button></div></div>
+        <div class="opt"><span>上次备份</span><span id="bkLast">—</span></div>
         <div class="opt"><span>恢复默认</span><div><button class="dbtn" id="rsSet">重置全部设置</button></div></div>
         <div class="opt"><span>已读记录</span><div><button class="dbtn" id="rsRead">清除已读记录</button></div></div>
         <div class="opt"><span>全部数据</span><div><button class="dbtn warn" id="rsAll">清除存档、结局与成就</button></div></div>
-        <div class="hint">存档保存在这台设备的浏览器里。清除浏览器数据或换浏览器后，存档不会跟过去。</div>
+        <div class="opt"><span>导出存档</span><div><button class="dbtn" id="exFile">下载存档文件</button> <button class="dbtn" id="exText">复制存档文本</button></div></div>
+        <div class="opt"><span>导入存档</span><div><button class="dbtn" id="imFile">选择存档文件</button> <button class="dbtn" id="imText">粘贴文本导入</button></div></div>
+        <div class="opt" id="imBox" style="display:none;flex-direction:column;align-items:stretch;gap:10px"><textarea id="imTa" rows="4" placeholder="把复制的存档文本（以 XYL1: 开头）粘贴到这里" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid rgba(185,169,255,.7);background:rgba(28,22,56,.72);color:#fff;font:14px/1.4 monospace"></textarea><div><button class="dbtn" id="imGo">导入这段文本</button></div></div>
+        <div class="opt"><span>误操作恢复</span><div><button class="dbtn" id="imUndo">撤销上次导入</button></div></div>
+        <input type="file" id="imInp" accept=".json,.txt,text/plain,application/json" style="display:none">
+        <div class="hint">存档默认保存在这台设备的浏览器里。想换设备或防止丢失，请先「导出」，再到新设备「导入」。导入只覆盖文件里有的存档位，结局、成就、剧情版本记录会与现有的合并；导入前会自动备份，可以撤销一次。</div>
       </div>
     </div>
   </div></div>
 
-  <div id="endc"><small id="eT"></small><h2 id="eN"></h2><p id="eG"></p><p id="eC"></p><button class="btn" id="eB">回到标题</button></div>
-  <div id="cfm"><div class="cb"><p id="cfmt"></p><div class="row"><button class="dbtn warn" id="cfmY">确定</button><button class="dbtn" id="cfmN">取消</button></div></div></div>
+  <div id="endc"><small id="eT"></small><h2 id="eN"></h2><p id="eG"></p><p id="eC"></p><div id="eChart"></div><button class="btn" id="eB">回到标题</button></div>
+  <div id="cfm"><div class="cb"><p id="cfmt"></p><div class="row"><button class="dbtn warn" id="cfmY">确定</button><button class="dbtn" id="cfmZ" style="display:none"></button><button class="dbtn" id="cfmN">取消</button></div></div></div>
   <div id="mg"><div class="mgb"><h3 id="mgt"></h3><p id="mgh"></p><div id="mgbar"><i id="mgz"></i><b id="mgm"></b></div><div id="mgs"></div><button class="btn" id="mgbtn">点击！</button><button class="btn" id="mgsk" style="width:160px;font-size:20px;padding:8px 0">跳过</button></div></div>
   <div id="ph"><div class="pb"><div class="pt" id="pht"></div><div id="phm"></div><div class="pn">点击继续 ▶</div></div></div>
   <div id="toast"></div>
@@ -140,6 +160,7 @@
 <script src="js/config.js"></script>
 <script src="js/dsl.js"></script>
 <script src="js/data/endings.js"></script>
+<script src="js/data/lanes.js"></script>
 <script src="js/story/10-ch1.js"></script>
 <script src="js/story/12-ch1-dusk.js"></script>
 <script src="js/story/13-ch2-extra.js"></script>
@@ -150,11 +171,17 @@
 <script src="js/story/30-club-select.js"></script>
 <script src="js/story/40-route-a-drama.js"></script>
 <script src="js/story/41-route-a-extra.js"></script>
+<script src="js/story/42-route-a-variants.js"></script>
 <script src="js/story/50-route-b-occult.js"></script>
 <script src="js/story/51-route-b-extra.js"></script>
+<script src="js/story/52-route-b-variants.js"></script>
 <script src="js/story/60-route-c-soybar.js"></script>
 <script src="js/story/61-route-c-extra.js"></script>
+<script src="js/story/62-route-c-variants.js"></script>
 <script src="js/story/70-endings.js"></script>
+<script src="js/story/72-endings-new.js"></script>
+<script src="js/story/80-hurt-branches.js"></script>
+<script src="js/story/81-hurt-branches-bc.js"></script>
 <script src="js/engine.js"></script>
 </body>
 </html>

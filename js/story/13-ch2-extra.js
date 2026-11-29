@@ -15,7 +15,7 @@ CYE('irr');
 C('我是男篮的后备役，不是外借设备。');
 X('赵子一','后备役也是役！{P}同学，你替我劝劝他！');
 CH([
- {t:'「他可是体委，当然很忙，我帮他搬器材。」',f:function(v){v.aff+=2;v.pe=1},l:'x_pe1'},
+ {t:'「他可是体委，当然很忙，我帮他搬器材。」',f:function(v){v.aff+=3;v.pe=1},l:'x_pe1'},
  {t:'「那你们先比一场，输的请豆浆。」',f:function(v){v.aff+=1;v.chaos+=1},l:'x_pe2'},
  {t:'凑到他耳边：「要不要装睡躲过去？」',f:function(v){v.aff+=1;v.pe=2},l:'x_pe3',rnd:[.25,'x_pe3x']}
 ]);
@@ -65,9 +65,10 @@ C('……我的论据，就是豆浆本身。');
 NP('zmy','nrm','r');
 X('赵鸣远','（探头）语文课代表愿意提供《议论文论据一百例》！……借阅费一杯豆浆。');
 CH([
- {t:'陪他列提纲：「先写你为什么每天只喝一杯。」',f:function(v){v.aff+=2},l:'x_no1'},
+ {t:'陪他列提纲：「先写你为什么每天只喝一杯。」',f:function(v){v.aff+=3},l:'x_no1'},
  {t:'替他写开头：「豆浆是一座小小的钟楼……」',f:function(v){v.aff+=1;v.chaos+=1},l:'x_no2'},
- {t:'什么也不说，递给他一支新笔',f:function(v){v.aff+=1},l:'x_no3'}
+ {t:'什么也不说，递给他一支新笔',f:function(v){v.aff+=1},l:'x_no3'},
+ {t:'「八百字？你那三百二十字，也是凑的吧。」',f:function(v){HURT(v,2);},l:'x_no_n'}
 ]);
 lab('x_no1');
 CYE('sur');
@@ -114,9 +115,10 @@ CY('sch','shy');
 C('……爷爷让带的“夜宵豆花”。他说，新同学一个人熬夜，不行。');
 C('不是我煮的。别误会。');
 CH([
- {t:'收下：「替我谢谢爷爷。」',f:function(v){v.aff+=2;v.snack=1},l:'x_ni1'},
+ {t:'收下：「替我谢谢爷爷。」',f:function(v){v.aff+=3;v.snack=1},l:'x_ni1'},
  {t:'推回去：「你自己更需要，你四点就起了。」',f:function(v){v.aff+=1;v.snack=0},l:'x_ni2'},
- {t:'掰开杯盖：「一人一半。」',f:function(v){v.aff+=2;v.snack=1;v.share=1},l:'x_ni3'}
+ {t:'掰开杯盖：「一人一半。」',f:function(v){v.aff+=3;v.snack=1;v.share=1},l:'x_ni3'},
+ {t:'「……这么甜，谁喝得下去。」',f:function(v){HURT(v,3);v.snack=0;},l:'x_ni_n'}
 ]);
 lab('x_ni1');
 CYE('hap');
@@ -151,7 +153,9 @@ X('闻一鸣','常一江，戏剧社缺个罗密欧。你这张脸，很有舞�
 C('我这张脸只有睡觉感。');
 NP('ctr','ann','r');
 X('陈天睿','不许拒绝！我是导演，你们的拒绝一律驳回！');
+NP('wym','nrm');
 X('闻一鸣','（头也不抬）小豆丁，你先够到我的肩膀再说驳回。');
+NP('ctr','nrm');
 X('陈天睿','我才不是豆丁！我只是……还没长高！');
 CH([
  {t:'「我去看看排练，不过不保证加入。」',f:function(v){v.aff+=0;v.dramaPeek=1},l:'x_wy1'},
@@ -166,10 +170,13 @@ GO('x_wy_end');
 lab('x_wy2');
 CYE('shy');
 C('……我没说我要去研究会。');
+NP('wym','nrm');
 X('闻一鸣','一江，你耳朵红了。');
 GO('x_wy_end');
 lab('x_wy3');
+NP('wym','nrm');
 X('闻一鸣','……计算器。');
+NP('ctr','nrm');
 X('陈天睿','你的计算器在播短视频！');
 lab('x_wy_end');
 SET(function(v){v.wymTalk=1});

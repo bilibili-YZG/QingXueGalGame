@@ -35,8 +35,8 @@ CYE('shy');
 C('……放学后，要不要来我家铺子？不是邀请。是爷爷让我带朋友回去吃“晚上的早点”。');
 lab('fr_yes_in');
 CH([
- {t:'「好，我正好饿了。」',f:function(v){v.aff+=2;v.stallVisit=1},l:'fv1'},
- {t:'「下次吧，今天有点累。」',f:function(v){v.aff+=0},l:'fv2'}
+ {t:'「好，我正好饿了。」',f:function(v){v.aff+=3;v.stallVisit=1},l:'fv1'},
+ {t:'「下次吧，今天有点累。」',f:function(v){HURT(v,2)},l:'fv2'}
 ]);
 lab('fv1');
 OFF();
