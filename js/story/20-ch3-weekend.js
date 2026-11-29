@@ -1,0 +1,204 @@
+/* ===== 第三章：周末小镇（校外） ===== */
+BG('ct_street');
+MU('Playful1');
+CAP('第三章','周末的小镇');
+IF(function(v){return !(v.znyStuck||v.lxtStuck)},'wk_nostuck');
+N('（班级群里一早就刷屏：张宁远和刘馨桐昨晚都变回原样了，群公告写着“药效以周末为限”。）');
+SET(function(v){v.znyStuck=0;v.lxtStuck=0;v.swp={}});
+lab('wk_nostuck');
+N('周六。小镇的街口，早市刚散，空气里有烤面包和桂花的味道。');
+N('常一江说要“带你认认路”。你到的时候，{他}已经靠在路灯杆上了——难得没有睡着。');
+CY('rst','nrm');
+C('……你早到了十分钟。');
+P('你不也是。');
+CYE('shy');
+C('我是被爷爷赶出门的。他说，“去，别在铺子里碍事”。');
+CYE('hap');
+C('规则：今天三个地方，面包房、咖啡馆、公园，选两个。导游费，一杯豆浆。（……要是你在班里人缘够好，我可以多带你去一个“秘密地点”。）');
+SET(function(v){v.wk=0});
+lab('wk_hub');
+CH([
+ {t:'去面包房',show:function(v){return !v.seen.bake},f:function(v){v.seen.bake=1},l:'w_bake'},
+ {t:'去咖啡馆',show:function(v){return !v.seen.cafe},f:function(v){v.seen.cafe=1},l:'w_cafe'},
+ {t:'去公园',show:function(v){return !v.seen.park},f:function(v){v.seen.park=1},l:'w_park'},
+ {t:'去货运站台',show:function(v){return v.fr>=3&&!v.seen.stn},f:function(v){v.seen.stn=1},l:'w_stn'}
+]);
+
+lab('w_bake');
+OFF();
+BG('ct_bakery');
+MU('Cozy1');
+N('“叮铃”。面包房的门铃一响，满墙的面包还冒着热气。');
+CY('rst','hap');
+C('这家的可颂，我攒了三个月零花钱才敢一次买两个。');
+X('面包房阿姨','哟，一江带朋友来啦！还是老样子？两个可颂，一杯豆浆？');
+CYE('sur');
+C('阿姨，这是同学，同学！别乱想！');
+N('他的耳尖红了一点。阿姨笑得意味深长，又多塞了一个小圆面包。');
+N('收银台前只剩最后一个奶油卷，你们的手同时伸了过去。');
+CH([
+ {t:'让给他：「你先吃，你起得比我早。」',f:function(v){v.aff+=2},l:'wb1'},
+ {t:'掰成两半：「一人一半，公平。」',f:function(v){v.aff+=2;v.bake=1},l:'wb2'},
+ {t:'抢先拿走：「手快有，手慢无。」',f:function(v){v.aff+=0;v.chaos+=1},l:'wb3',rnd:[.3,'wb3x']}
+]);
+lab('wb1');
+CYE('shy');
+C('……谁要你让。');
+C('（小声）下次我请你。');
+GO('wb_end');
+lab('wb2');
+CYE('sur');
+C('……奶油沾到你嘴角了。');
+CYE('shy');
+C('不是！我是说——算了，我什么都没说。');
+GO('wb_end');
+lab('wb3');
+CYE('ann');
+C('你！这是我的预定！');
+CYE('hap');
+C('……行吧，今天你赢。但我记账了。');
+GO('wb_end');
+lab('wb3x');
+N('你抢得太猛，奶油卷“啪”地飞了出去，正好落在店门口的招财猫头上。');
+CYE('sur');
+C('……它现在是店里的新吉祥物了。');
+SET(function(v){v.aff+=1});
+GO('wb_end');
+lab('wb_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<(v.fr>=3?3:2)},'wk_hub');
+GO('wk_night');
+
+lab('w_cafe');
+OFF();
+BG('ct_cafe');
+MU('Playful1');
+N('咖啡馆里放着轻柔的爵士乐。常一江盯着菜单，表情像在读一份判决书。');
+CY('rst','dis');
+C('……全是苦的。有没有不苦的。');
+X('张宁远','（从邻桌探出头）一江？你居然来咖啡馆？！今天太阳打西边出来了？');
+N('张宁远端着一杯焦糖玛奇朵，是常来的“小卖部新品鉴定官”。');
+X('张宁远','我告诉你们，这家的桂花拿铁是隐藏菜单，甜，不苦，适合你这种豆浆党！');
+CYE('sur');
+C('……桂花？');
+N('那个词让你想起了什么，但你说不上来。');
+CH([
+ {t:'点两杯桂花拿铁',f:function(v){v.aff+=2},l:'wc1'},
+ {t:'替他点一杯热豆浆（店里居然有）',f:function(v){v.aff+=2},l:'wc2'},
+ {t:'让张宁远帮忙“鉴定”，顺便蹭一口',f:function(v){v.aff+=1;v.chaos+=1},l:'wc3'}
+]);
+lab('wc1');
+CYE('hap');
+C('……意外地不错。别告诉爷爷，他会觉得我叛变了。');
+GO('wc_end');
+lab('wc2');
+CYE('shy');
+C('你怎么知道我——算了，是这个。就是这个。');
+GO('wc_end');
+lab('wc3');
+FR('张宁远');
+X('张宁远','鉴定结果：九分甜，一分咖啡，建议常一江不要独自点单。');
+CYE('irr');
+C('张宁远，你被开除出我的好友列表了。');
+GO('wc_end');
+lab('wc_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<(v.fr>=3?3:2)},'wk_hub');
+GO('wk_night');
+
+lab('w_stn');
+OFF();
+BG('ct_station');
+MU('Cozy1');
+N('货运站台空荡荡的，只有一台老旧的自动售票机还亮着灯。');
+CY('rst','nrm');
+C('我每周日凌晨都来这里取黄豆。没想到，会带人来。');
+N('售票机“咔哒”一声，吐出一张泛黄的旧车票——去海边小城的，早已停运。');
+CH([
+ {t:'收起来：「留个纪念。」',f:function(v){v.aff+=2;v.ticket=1},l:'ws1'},
+ {t:'递给他：「你收着，等去的那天再用。」',f:function(v){v.aff+=2;v.ticket=2},l:'ws2'}
+]);
+lab('ws1');
+CYE('shy');
+C('……纪念什么？不对，别回答。');
+GO('ws_end');
+lab('ws2');
+CYE('sur');
+C('……说好了。我会好好收着。');
+GO('ws_end');
+lab('ws_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<(v.fr>=3?3:2)},'wk_hub');
+GO('wk_night');
+
+lab('w_park');
+OFF();
+BG('ct_park');
+MU('Healing1');
+N('公园的长椅被夕阳晒得暖暖的，湖面上浮着一层碎金。');
+CY('rst','nrm');
+C('……蜗牛。');
+P('哪里？');
+C('花坛边上。我以前说过，有蜗牛。');
+N('你们蹲在花坛边，看一只蜗牛花了五分钟爬过一片叶子。');
+CYE('shy');
+C('我有时候觉得，我也像它。背着一个壳，慢慢爬，哪都没去过。');
+C('铺子没有周末。我从来没去过海边。');
+CH([
+ {t:'「以后我陪你去看海。」',f:function(v){v.aff+=3;v.sea=1},l:'wp1'},
+ {t:'「蜗牛也有它的节奏啦。」',f:function(v){v.aff+=1},l:'wp2'},
+ {t:'递给他一瓶水：「先喝点，别想太多。」',f:function(v){v.aff+=1},l:'wp3'}
+]);
+lab('wp1');
+CYE('sur');
+C('……说话要算话。');
+CYE('shy');
+C('（小声）我记着呢。');
+GO('wp_end');
+lab('wp2');
+CYE('hap');
+C('这句话听起来像鸡汤，但我收下了。');
+GO('wp_end');
+lab('wp3');
+CYE('nrm');
+C('……谢谢。');
+GO('wp_end');
+lab('wp_end');
+OFF();
+SET(function(v){v.wk++});
+IF(function(v){return v.wk<(v.fr>=3?3:2)},'wk_hub');
+GO('wk_night');
+
+lab('wk_night');
+BG('ct_bedroom');
+MU('Healing2');
+N('回到家，天已经黑透了。你把自己摔进被子里，手机屏幕亮了一下。');
+MSG('常一江',[
+ ['C','到家了吗'],
+ ['P','刚到。今天谢谢你当导游'],
+ ['C','……导游费别忘了'],
+ ['C','还有，今天的事，别跟李佳瑜说'],
+ ['P','为什么？'],
+ ['C','她会在班级群里连载的']
+]);
+CH([
+ {t:'回：「晚安，下周一见。」',f:function(v){v.aff+=1},l:'wm1'},
+ {t:'回：「那我只告诉她一半。」',f:function(v){v.aff+=1;v.chaos+=1;v.msg=1},l:'wm2'}
+]);
+lab('wm1');
+MSG('常一江',[['C','……晚安'],['C','（一个豆浆表情）']]);
+GO('wm_end');
+lab('wm2');
+MSG('常一江',[['C','你敢'],['C','（三个感叹号）'],['C','……睡了。别熬夜。']]);
+GO('wm_end');
+lab('wm_end');
+AT('',[[0,'你把手机放回口袋。那条消息没有再亮起来，路灯把你的影子拉得很长。'],[20,'你握着手机，指尖还留着一点热度。{他}的名字就在屏幕最上面。'],[36,'你知道，今天之后，有些东西已经不一样了。{他}的名字在屏幕上亮了很久，你也看了很久。']]);
+IF(function(v){return v.aff<20},'wk_skip');
+N('手机又亮了一下——是凌晨两点的消息。');
+MSG('常一江',[['C','睡不着'],['C','……我只是想告诉你，今天，是我很久以来最不无聊的一天'],['P','我也是'],['C','（已读，三分钟后）晚安，同桌']]);
+lab('wk_skip');
+N('你盯着屏幕笑了很久，才发现自己的心跳比平时快了一点。');
+OFF();

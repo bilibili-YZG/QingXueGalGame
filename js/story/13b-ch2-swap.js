@@ -1,0 +1,272 @@
+/* ===== 第二章·性转与反串事件（多种方式、多种还原机会；经 hub 跳入）===== */
+GO('ch2_start');
+
+/* —— 校医室的“试用品”：药物性转（常一江）—— */
+lab('x_clinic');
+BG('08_infirmary');
+MU('Mysterious1');
+N('午休，常一江说头有点晕，你陪{他}去了校医室。校医不在，桌上摆着一排没有标签的小瓶，便签写着：「新药·请勿乱动」。');
+CY('sch','dis');
+C('……别碰。我说真的，别碰。');
+N('话音刚落，窗外一阵风把便签吹到了地上。你弯腰去捡，肘部撞倒了一个小瓶，淡粉色的雾“噗”地弥漫开来。');
+FX('flash');
+CH([
+ {t:'屏住呼吸，把{他}拉到窗边',f:function(v){v.aff+=2},l:'xc_a'},
+ {t:'赶紧用手扇开雾气',f:function(v){v.aff+=1;v.chaos+=1},l:'xc_b',rnd:[.5,'xc_a']}
+]);
+lab('xc_a');
+CYE('sur');
+C('……咳。好像……没事？');
+N('你松了口气。可常一江低头看了看自己的手，整个人僵住了。');
+GO('xc_ts');
+lab('xc_b');
+CYE('sur');
+C('……你扇的是我。');
+GO('xc_ts');
+lab('xc_ts');
+TS();
+SET(function(v){v.swmeth='drug'});
+CYE('sur');
+C('……喂。这个声音是怎么回事。');
+N('常一江变成了女生。校服袖子一下子显得太长，{他}捏着袖口，一脸“无语”到极致的表情。');
+CH([
+ {t:'「别怕，药效说不定一会儿就过了。」',f:function(v){v.aff+=2},l:'xc_c'},
+ {t:'「……先让我拍张照留念？」',f:function(v){v.aff-=1;v.chaos+=1},l:'xc_d'}
+]);
+lab('xc_c');
+CYE('shy');
+C('……你倒是镇定。');
+N('你们靠着窗台等了二十分钟。风铃声里，粉色的雾慢慢散去。');
+UNTS();
+CYE('hap');
+C('……变回来了。这件事，不许对任何人说。');
+GO('xc_end');
+lab('xc_d');
+CYE('ann');
+C('删掉。现在。');
+N('你手忙脚乱地删照片，常一江追着你要夺手机，两个人在校医室里绕了三圈。等你们气喘吁吁停下来，药效已经过了。');
+UNTS();
+CYE('irr');
+C('……这件事，你欠我一杯豆浆。');
+GO('xc_end');
+lab('xc_end');
+SET(function(v){v.swmeth='';v.seen.clinic=1});
+OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
+
+/* —— 张宁远的限定饮料：变色汽水（张宁远性转）—— */
+lab('x_zny');
+BG('ct_cafe');
+MU('Funny1');
+N('小卖部门口排着长队。张宁远举着一瓶颜色诡异的饮料，从人群里挤出来。');
+NP('zny','hap');
+X('张宁远','新品！“七彩气泡·限定款”！我替大家试毒！');
+CY('sch','irr');
+C('……你自己喝，别拉上我。');
+N('张宁远仰头一口气喝完，打了个嗝。下一秒，他整个人抖了一下——');
+FX('flash');
+SWP('zny');
+NPE('sur');
+X('张宁远','……啊？这个声音是我的？？');
+N('原本的张宁远，现在变成了一个短发的女生，校服裤脚拖在地上。');
+CH([
+ {t:'「先别慌，去找刘馨桐，她懂这个。」',f:function(v){v.aff+=1;v.znyHelp=1},l:'xz_a'},
+ {t:'「……你这样倒是挺适合当新品代言。」',f:function(v){v.chaos+=1},l:'xz_b',rnd:[.5,'xz_stuck']}
+]);
+lab('xz_a');
+X('张宁远','对哦！她上次好像说过，“气泡类的效果睡一觉就消”！');
+NPE('hap');
+X('张宁远','那我今晚早点睡！……今天的账先记着！');
+SWP('zny',0);
+N('第二天，张宁远果然变回来了，还捧着一箱解药汽水到处送。');
+GO('xz_end');
+lab('xz_b');
+X('张宁远','哈？代言？……我觉得可以！');
+N('他（她）当场举着瓶子拍了一段宣传视频，销量翻了一倍。放学前，药效过去了，一切恢复原样。');
+SWP('zny',0);
+GO('xz_end');
+lab('xz_stuck');
+X('张宁远','……好像不太妙。我感觉……没变回来。');
+N('他（她）一整天顶着这副新模样上课，直到周末才恢复。');
+SET(function(v){v.stuck=(v.stuck||0)+1;v.znyStuck=1});
+lab('xz_end');
+SET(function(v){v.seen.zny=1;v.swmeth=''});
+NPOFF();OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
+
+/* —— 李佳瑜的许愿池：许愿性转（李佳瑜性转）—— */
+lab('x_ljy');
+BG('03_school_corridor');
+MU('Healing2');
+N('走廊尽头新放了一个“许愿喷泉”，是学生会的义卖摆件。李佳瑜蹲在旁边，手里攥着一枚硬币。');
+NP('ljy','hap');
+X('李佳瑜','据说投币许愿，一定灵。我想……尝尝“当男生”是什么感觉。');
+CY('sch','nrm');
+C('……不要乱许愿。');
+X('李佳瑜','就一次！');
+N('硬币落水，“叮”的一声。喷泉里冒出一阵淡淡的光。');
+FX('flash');
+SWP('ljy');
+NPE('sur');
+X('李佳瑜','……！这个视角，比我想的高多了！');
+CH([
+ {t:'「那你快帮我拿下最高层的书。」',f:function(v){v.aff+=1},l:'xj_a'},
+ {t:'「……要不要，再许愿变回来？」',f:function(v){v.aff+=1},l:'xj_b',rnd:[.6,'xj_a']}
+]);
+lab('xj_a');
+X('李佳瑜','好！这就去！……哇，真的够到了！');
+NPE('hap');
+X('李佳瑜','……嗯，当一天男生，够了。我们去投第二枚硬币吧。');
+GO('xj_back');
+lab('xj_b');
+X('李佳瑜','等等，再让我多体验一会儿……不对，这个学期的值日表上，男生的任务好重啊！');
+GO('xj_back');
+lab('xj_back');
+N('第二枚硬币落水，光又闪了一下。李佳瑜变回了原样。');
+SWP('ljy',0);
+SET(function(v){v.seen.ljy=1;v.swmeth=''});
+NPOFF();OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
+
+/* —— 刘馨桐的失败实验：事故性转（刘馨桐性转）—— */
+lab('x_lxt');
+BG('09_club_room');
+MU('Upbeat3');
+N('研究会活动室里弥漫着焦糖味。刘馨桐正对着一口小锅发呆。');
+NP('lxt','ann');
+X('刘馨桐','……杨小焜！谁让你把“糖”和“镁粉”放在一起的！');
+CY('sch','irr');
+C('我只是路过。');
+FX('shake');
+FX('flash');
+SWP('lxt');
+NPE('sur');
+X('刘馨桐','……！？这个声音不是我的。这个手……也不是我的！');
+N('原本的社长刘馨桐，现在站着一个高个子男生，眉毛竖得老高。');
+CH([
+ {t:'「社长，先别发火，把锅放下。」',f:function(v){v.aff+=1},l:'xl_a'},
+ {t:'「社长变成这样……反而更有气势了。」',f:function(v){v.chaos+=1},l:'xl_b',rnd:[.4,'xl_stuck']}
+]);
+lab('xl_a');
+X('刘馨桐','……好。冷静。我记得上次的笔记里写了解法。');
+NPE('hap');
+X('刘馨桐','需要在满月之前，用同样的锅，再煮一次……反方向。');
+N('她（他）翻出笔记，认真地把配方倒着念了一遍。锅里冒出一股白烟，等烟散去，刘馨桐已经变回了原样。');
+SWP('lxt',0);
+GO('xl_end');
+lab('xl_b');
+X('刘馨桐','哈？……真的吗？……那我再多当一会儿？');
+N('她（他）当场站上桌子发表演讲，被路过的胡老师请去喝茶。');
+SWP('lxt',0);
+GO('xl_end');
+lab('xl_stuck');
+X('刘馨桐','……糟了。配方我只写了正向。');
+N('她（他）一整周都在研究怎么还原，直到周末才终于把方子写完。');
+SET(function(v){v.stuck=(v.stuck||0)+1;v.lxtStuck=1});
+lab('xl_end');
+SET(function(v){v.seen.lxt=1;v.swmeth=''});
+NPOFF();OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
+
+/* —— 陈天睿的道具箱：诅咒假发（陈天睿性转）—— */
+lab('x_ctr');
+BG('09_club_room');
+MU('Playful1');
+N('戏剧社道具间里，陈天睿抱着一只大纸箱，正在清点道具。');
+NP('ctr','nrm');
+X('陈天睿','这顶假发是上届学姐留下的，据说有“戏剧之神的加护”。');
+CY('sch','nrm');
+C('……听起来像诅咒。');
+X('陈天睿','你不懂艺术。来，我先戴一下。');
+FX('flash');
+SWP('ctr');
+NPE('sur');
+X('陈天睿','……嗯？这个发型，怎么变得更自然了？');
+N('陈天睿变成了一个长发少女，对着镜子眨了眨眼，一脸平静。');
+CH([
+ {t:'「天睿，你……变成女生了。」',f:function(v){v.aff+=1},l:'xt_a'},
+ {t:'「正好，朱丽叶不用找人了。」',f:function(v){v.chaos+=1;v.aff+=1},l:'xt_b'}
+]);
+lab('xt_a');
+X('陈天睿','哦？……那我就顺便体验一下女主角的台词吧。');
+N('她（他）把整段阳台戏念了一遍，念到一半，假发自己掉了下来，陈天睿也变回了原样。');
+SWP('ctr',0);
+GO('xt_end');
+lab('xt_b');
+X('陈天睿','不行！导演怎么能兼任女主角！……不过，这个创意很好，我记下了。');
+N('她（他）摘下假发，一切恢复原状。你注意到他（她）嘴角偷偷翘了一下。');
+SWP('ctr',0);
+lab('xt_end');
+SET(function(v){v.seen.ctr=1;v.dramaPeek=1;v.swmeth=''});
+NPOFF();OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
+
+/* —— 女仆咖啡厅：纯粹的“男娘”（无性转，不变身）—— */
+lab('x_cd');
+BG('01_classroom_day');
+MU('Funny1');
+N('校园祭预热，班级要摆摊。全班投票决定摊位主题——结果是“女仆咖啡厅”。');
+NP('wym','nrm','r');
+X('闻一鸣','店员名单已经贴出来了！第一位——常一江。');
+CY('sch','sur');
+C('……什么？为什么？！');
+X('闻一鸣','抽签的结果。我没有动手脚。我只是……把你的名字多写了几遍。');
+CYE('ann');
+C('……我要申诉。');
+CH([
+ {t:'「我帮你挑一套最合适的。」',f:function(v){v.aff+=2;v.cdChoice='help'},l:'xcd_a'},
+ {t:'「愿赌服输。去试试吧。」',f:function(v){v.aff+=1;v.cdChoice='push'},l:'xcd_b'},
+ {t:'「那我替你。」（你主动顶替）',show:function(v){return v.aff>=10},f:function(v){v.aff+=3;v.cdChoice='swap'},l:'xcd_c'}
+]);
+lab('xcd_a');
+BG('ct_cafe');
+SET(function(v){v.cd='mad'});
+CYE('shy');
+C('……这个，会不会太短了。');
+N('更衣间的门帘一拉，常一江穿着黑白女仆装走出来，手里还攥着蝴蝶结头饰。{他}依然是男生——只是整个人从耳尖红到了脖子。');
+NPE('sur');
+X('闻一鸣','……这就是传说中的“男娘”。');
+CYE('ann');
+C('……再说一句，我把你的相机扔进豆浆桶。');
+GO('xcd_end');
+lab('xcd_b');
+BG('ct_cafe');
+SET(function(v){v.cd='mad'});
+CYE('shy');
+C('……你刚才笑了。');
+P('我没有。');
+C('你的肩膀在抖。');
+N('常一江穿着女仆装站在镜子前，表情像是在英勇就义。班里同学纷纷围了过来，拍照的拍照，起哄的起哄。');
+GO('xcd_end');
+lab('xcd_c');
+BG('ct_cafe');
+CYE('sur');
+C('……你替我？');
+P('你不用穿。我来。');
+N('更衣间里传来一阵布料窸窣声。几分钟后，你自己都被镜子里的人吓了一跳。常一江愣在原地，半天没说出一句话。');
+CYE('shy');
+C('……你，穿着，挺好看的。……我什么都没说。');
+SET(function(v){v.cdSwap=1});
+NPE('hap');
+X('闻一鸣','……这张我要存进相册。{P}同学，你要不要定价？');
+CYE('ann');
+C('不许卖。');
+GO('xcd_end');
+lab('xcd_end');
+NPOFF();
+SET(function(v){v.cd=''});
+SET(function(v){v.seen.cd=1;v.cdDone=1;v.maidDay=1});
+OFF();
+SET(function(v){v.hub++});
+IF(function(v){return v.hub<3},'hub');
+GO('rain');
