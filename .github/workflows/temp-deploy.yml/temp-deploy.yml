@@ -1,0 +1,112 @@
+name: Temp Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download temp release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/deploy
+          gh release download temp-deploy-2c91ce2a54 --pattern 'QingXueGalGame-orig-sync-2c91ce2a54.zip' --dir /tmp/deploy --repo ${{ github.repository }}
+          ls -lh /tmp/deploy
+
+      - name: Unzip
+        run: |
+          mkdir -p /tmp/deploy/unzipped
+          unzip -q /tmp/deploy/QingXueGalGame-orig-sync-2c91ce2a54.zip -d /tmp/deploy/unzipped
+          find /tmp/deploy/unzipped -maxdepth 2 | head -n 50
+          echo "file count: $(find /tmp/deploy/unzipped -type f | wc -l)"
+
+      - name: Verify
+        run: |
+          set -euo pipefail
+          ROOT=/tmp/deploy/unzipped
+          if [ ! -f "$ROOT/CNAME" ]; then
+            FOUND=$(find "$ROOT" -maxdepth 3 -name CNAME -print -quit)
+            if [ -n "$FOUND" ]; then ROOT=$(dirname "$FOUND"); fi
+          fi
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "Using ROOT=$ROOT"
+          test -f "$ROOT/CNAME"
+          test "$(cat "$ROOT/CNAME")" = "gal.slpd.club"
+          echo "CNAME OK: $(cat "$ROOT/CNAME")"
+          test -f "$ROOT/index.html"
+          echo "index.html OK"
+          python3 - "$ROOT/precache.json" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          with open(p, encoding='utf-8') as f:
+              data = json.load(f)
+          def find_version(obj):
+              if isinstance(obj, dict):
+                  if obj.get('version'):
+                      return obj['version']
+                  for v in obj.values():
+                      r = find_version(v)
+                      if r:
+                          return r
+              elif isinstance(obj, list):
+                  for v in obj:
+                      r = find_version(v)
+                      if r:
+                          return r
+              return None
+          v = find_version(data)
+          print('precache version:', v)
+          assert v == '2c91ce2a54', f'precache version mismatch: {v}'
+          print('precache version OK')
+          PY
+          python3 - "$ROOT" <<'PY'
+          import os, re, sys
+          root = sys.argv[1]
+          pat = re.compile(r'(?<![A-Za-z0-9_-])(?:sk-proj-|sk-ant-|sk-)[A-Za-z0-9_-]{20,}')
+          hits = []
+          for dirpath, dirnames, filenames in os.walk(root):
+              dirnames[:] = [d for d in dirnames if d != '.git']
+              for name in filenames:
+                  if name.endswith('.css'):
+                      continue
+                  path = os.path.join(dirpath, name)
+                  try:
+                      with open(path, encoding='utf-8', errors='strict') as f:
+                          text = f.read()
+                  except Exception:
+                      continue
+                  if 'sk-test' in text:
+                      continue
+                  for i, line in enumerate(text.splitlines(), 1):
+                      if 'mask-image' in line:
+                          continue
+                      m = pat.search(line)
+                      if m:
+                          hits.append(f'{path}:{i}: {m.group(0)[:12]}...')
+          if hits:
+              print('Real API key pattern found:')
+              print('\n'.join(hits))
+              raise SystemExit(1)
+          print('No real API keys found')
+          PY
+
+      - name: Rsync to repo root and push
+        run: |
+          set -euo pipefail
+          rsync -a --exclude='.git' "$ROOT"/ ./
+          test ! -f QingXueGalGame-orig-sync-2c91ce2a54.zip
+          git status --short | head -n 100
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes to deploy"; exit 1; fi
+          git commit -m "Sync from AI version: protagonist sprite toggle, sprite gallery, cache clear, new characters+sprites, weather system"
+          git push
+          git rev-parse HEAD
