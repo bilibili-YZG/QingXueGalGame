@@ -21,6 +21,7 @@
   <div class="bg" id="bg0"></div><div class="bg" id="bg1"></div>
   <div id="npc"><img id="npi" alt=""></div>
   <div id="spr"><div class="sh"></div><img id="si0" alt=""><img id="si1" alt=""></div>
+  <div id="wx"></div><div id="wt"></div>
   <div id="fl"></div><div id="fk"></div>
   <div id="hud" role="button" tabindex="0" aria-label="查看好感度"><i>♥</i><b id="hudn">0</b><span id="hudl"></span></div>
   <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
@@ -66,7 +67,7 @@
   <div class="scr" id="rw"><div class="panel"><button class="mb x" data-close="rw">关闭 ✕</button><h2>回溯</h2><div class="hint" id="rwh" style="margin-bottom:16px"></div><div id="rwl"></div></div></div>
   <div class="scr" id="sl"><div class="panel"><button class="mb x" data-close="sl">关闭 ✕</button><h2 id="slh">存档</h2><div class="slpg" id="slpg"></div><div class="slots" id="slots"></div><div class="slbar"><button class="mb" id="slEx">导出存档</button><button class="mb" id="slIm">导入存档</button></div></div></div>
   <div class="scr" id="gal"><div class="panel"><button class="mb x" data-close="gal">关闭 ✕</button><h2>结局一览</h2><div class="hint" id="galc" style="margin-bottom:10px"></div><div class="galbar"><span>未解锁结局的提示：</span><span class="seg" id="galTip"><button data-v="0">隐藏</button><button data-v="1">模糊</button><button data-v="2">完整</button></span></div><div class="vmap" id="galv"></div><div class="gal" id="galg"></div></div></div>
-  <div class="scr" id="mem"><div class="panel"><button class="mb x" data-close="mem">关闭 ✕</button><h2>鉴赏</h2><div class="slpg" id="memTabs"><button class="mb" data-t="1">CG</button><button class="mb" data-t="2">音乐</button><button class="mb" data-t="3">回想</button><button class="mb" data-t="4">流程图</button></div><div class="hint" id="memc" style="margin-bottom:14px"></div><div id="memg"></div></div></div>
+  <div class="scr" id="mem"><div class="panel"><button class="mb x" data-close="mem">关闭 ✕</button><h2>鉴赏</h2><div class="slpg" id="memTabs"><button class="mb" data-t="1">CG</button><button class="mb" data-t="2">音乐</button><button class="mb" data-t="3">回想</button><button class="mb" data-t="4">流程图</button><button class="mb" data-t="5">立绘</button></div><div class="hint" id="memc" style="margin-bottom:14px"></div><div id="memg"></div></div></div>
   <div id="cgv" role="dialog" aria-label="CG 大图"></div>
   <div class="scr" id="achp"><div class="panel"><button class="mb x" data-close="achp">关闭 ✕</button><h2>成就</h2><div class="hint" id="achc"></div><div class="prog"><i id="achb"></i></div><div class="ach" id="achg"></div></div></div>
 
@@ -121,6 +122,8 @@
         <div class="opt"><span>竖屏时</span><div class="seg" data-k="rot"><button data-v="1">自动横置画面</button><button data-v="0">提示旋转</button></div></div>
         <div class="opt"><span>画面震动</span><div class="seg" data-k="shake"><button data-v="1">开</button><button data-v="0">关</button></div></div>
         <div class="opt"><span>闪光与动效</span><div class="seg" data-k="motion"><button data-v="1">开</button><button data-v="0">减弱</button></div></div>
+        <div class="opt"><span>主角立绘</span><div class="seg" data-k="pspr"><button data-v="1">显示</button><button data-v="0">隐藏</button></div></div>
+        <div class="hint">隐藏后，主角的立绘不会出现在舞台上，只通过台词和旁白表现。默认显示。</div>
         <div class="opt" id="fsRow"><span>全屏</span><div><button class="dbtn" id="fsB">进入全屏</button></div></div>
       </div>
       <div class="pane" id="pP">
@@ -134,6 +137,7 @@
       </div>
       <div class="pane" id="pD">
         <div class="opt"><span>离线游玩</span><div><span id="offSt" style="margin-right:10px">—</span><button class="dbtn" id="offBtn">下载全部资源</button></div></div>
+        <div class="opt"><span>清除缓存</span><div><span style="margin-right:10px">游戏自己的离线缓存（浏览器自身的缓存清不掉）</span><button class="dbtn warn" id="cacheClearBtn">清除缓存</button></div></div>
         <div class="opt"><span>备份提醒</span><div class="seg" data-k="bk"><button data-v="1">开</button><button data-v="0">关</button></div></div>
         <div class="opt"><span>上次备份</span><span id="bkLast">—</span></div>
         <div class="opt"><span>恢复默认</span><div><button class="dbtn" id="rsSet">重置全部设置</button></div></div>
@@ -161,6 +165,7 @@
 <script src="js/dsl.js"></script>
 <script src="js/data/endings.js"></script>
 <script src="js/data/lanes.js"></script>
+<script src="js/data/sprites.js"></script>
 <script src="js/story/10-ch1.js"></script>
 <script src="js/story/12-ch1-dusk.js"></script>
 <script src="js/story/13-ch2-extra.js"></script>

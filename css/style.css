@@ -52,6 +52,24 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #spr.pop{animation:pop .35s}
 @keyframes pop{0%{transform:translateY(14px)}100%{transform:none}}
 #stage.nomo #spr.pop{animation:none}
+/* 天气粒子层 + 时间滤镜层：盖在背景与立绘之上、对话框之下；不吃点击。
+   粒子只用 transform 动画（不触发重排），数量封顶；动态效果关了或系统要求减少动态时不显示粒子。 */
+#wx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#wx i{position:absolute;top:-30px;display:block;will-change:transform}
+#wx i.wxr{width:2px;height:90px;background:linear-gradient(to bottom,transparent,rgba(174,194,255,.55));animation:wxrain .9s linear infinite}
+#wx i.wxs{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.92);animation:wxsnow 8s linear infinite}
+#wx i.wxp{width:16px;height:12px;background:var(--sakura);border-radius:80% 0 80% 0;opacity:.85;animation:wxpetal 10s linear infinite}
+@keyframes wxrain{from{transform:translate3d(0,-140px,0)}to{transform:translate3d(-46px,800px,0)}}
+@keyframes wxsnow{0%{transform:translate3d(0,-30px,0)}50%{transform:translate3d(var(--dx,20px),380px,0)}100%{transform:translate3d(0,780px,0)}}
+@keyframes wxpetal{0%{transform:translate3d(0,-30px,0) rotate(0deg)}50%{transform:translate3d(var(--dx,30px),380px,0) rotate(260deg)}100%{transform:translate3d(0,780px,0) rotate(520deg)}}
+#stage.nomo #wx{display:none}
+@media (prefers-reduced-motion:reduce){#wx{display:none}}
+/* 时间滤镜：清晨微亮、正午正常、黄昏暖色、夜晚深蓝；只盖颜色，不换背景图本身 */
+#wt{position:absolute;inset:0;pointer-events:none;background-color:transparent;transition:background-color .8s}
+#wt.wt-morning{background-color:rgba(255,244,214,.12)}
+#wt.wt-noon{background-color:transparent}
+#wt.wt-sunset{background-color:rgba(255,140,60,.18)}
+#wt.wt-night{background-color:rgba(10,20,80,.35)}
 #fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #fl.go{animation:flash 1s}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
@@ -433,3 +451,31 @@ body{background:#0c0a1a;color:var(--paper);font-family:var(--f-ui);overflow:hidd
 #affp.neg .hearts b{color:#ff7a8c}
 #affbar.neg i{background:linear-gradient(90deg,#8c2f45,#ff5a72)}
 #affbar.neg{box-shadow:0 0 0 1px rgba(255,90,114,.35)}
+
+/* 鉴赏 › 立绘（立绘鉴赏）：角色页签 / 版本页签 / 服装分区 / 缩略图 / 大图缩放 */
+.spr-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.spr-tabs button{padding:8px 16px;border-radius:999px;border:1.5px solid rgba(185,169,255,.5);background:rgba(255,255,255,.04);color:#e9e3ff;font:600 16px var(--f-ui);cursor:pointer}
+.spr-tabs button small{opacity:.7;font-weight:400}
+.spr-tabs button.on{background:#b9a9ff;color:#1c1638;border-color:#b9a9ff}
+.spr-vers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spr-vers button{padding:8px 18px;border-radius:12px;border:1.5px solid rgba(185,169,255,.5);background:rgba(255,255,255,.04);color:#e9e3ff;font:600 16px var(--f-ui);cursor:pointer}
+.spr-vers button small{opacity:.7;font-weight:400}
+.spr-vers button.on{background:#b9a9ff;color:#1c1638;border-color:#b9a9ff}
+.spr-outfit{margin:0 0 22px}
+.spr-outfit h3{margin:0 0 10px;font:400 24px var(--f-disp);letter-spacing:.12em;color:#fff}
+.spr-outfit h3 small{color:var(--lav);font:400 16px var(--f-ui);letter-spacing:.05em;margin-left:8px}
+.spr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.spr-thumb{padding:8px;border-radius:14px;border:2px solid rgba(185,169,255,.3);background:rgba(255,255,255,.03);cursor:pointer;text-align:center}
+.spr-thumb:hover{border-color:rgba(255,216,138,.7)}
+.spr-thumb img{width:100%;aspect-ratio:11/10;object-fit:contain}
+.spr-thumb b{display:block;margin-top:6px;font:600 16px var(--f-ui)}
+.spr-cap{margin:0 auto;font:600 18px var(--f-ui);color:var(--paper)}
+.spr-view-img{display:grid;place-items:center;min-height:300px;margin:12px 0;border-radius:16px;border:2px solid rgba(185,169,255,.3);background:repeating-conic-gradient(rgba(255,255,255,.07) 0 25%,transparent 0 50%) 0 0/28px 28px;overflow:hidden;touch-action:none}
+.spr-view-img img{max-width:100%;max-height:56vh;touch-action:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+.spr-exprs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.spr-exprs button{padding:8px 16px;border-radius:999px;border:1.5px solid rgba(185,169,255,.5);background:rgba(255,255,255,.04);color:#e9e3ff;font:600 16px var(--f-ui);cursor:pointer}
+.spr-exprs button.on{background:#b9a9ff;color:#1c1638;border-color:#b9a9ff}
+.spr-exprs button:disabled{opacity:.3;cursor:default}
+#stage.mob .spr-grid{grid-template-columns:repeat(3,1fr)}
+#stage.mob .spr-tabs button,#stage.mob .spr-exprs button{font-size:19px}
+#stage.mob .spr-outfit h3{font-size:28px}

@@ -11,11 +11,12 @@ function MU(n){_p({k:'bgm',n:n})}
 function CY(o,e){_p({k:'cy',o:o,e:e})}      // 显示/更换常一江立绘 (o: sch/rst)
 function CYE(e){_p({k:'cy',e:e})}           // 只换表情
 function OFF(){_p({k:'cyoff'})}
-function NP(id,e,side){_p({k:'np',id:id,e:e,side:side})}   // 同学立绘：id=ljy/yxk/lxt/ctr/zny/zmy/wym/zzy/gp；side 'l'(默认,常一江在右) 或 'r'
+function NP(id,e,side){_p({k:'np',id:id,e:e,side:side})}   // 同学立绘：id=player/playerx(主角)/ljy/yxk/lxt/ctr/zny/zmy/wym/zzy/lsr/tqz/wzw/zab/xjt/gmx/wyx/wmh/lyh/gp/hu/dean/zyj/lg/msh；side 'l'(默认,常一江在右) 或 'r'
 function NPE(e){_p({k:'npe',e:e})}
 function NPOFF(){_p({k:'npoff'})}
 function SWP(id,on){_p({k:'swp',id:id,on:on===undefined?1:on})}   // 某位同学变性/变回：之后读 spr_<id>x_sch_<表情>
-function FX(n){_p({k:'fx',n:n})}            // shake / flash / black
+function FX(n){_p({k:'fx',n:n})}            // 画面特效 8 个：shake 震动 / flash 闪光 / bw 黑白(持久) / bwoff 关黑白 / bars 电影黑边(持久) / barsoff 关黑边 / fadeblack 黑场转场 / pulse 轻跳
+function WX(w,t){_p({k:'wx',w:w,t:t})}      // 天气+时间：w=clear 晴朗/rain 下雨/snow 下雪/petals 花瓣/none 关掉；t=morning 清晨/noon 正午/sunset 黄昏/night 夜晚/keep 或省略=保持。换场景不重置，回标题/新开局才复位
 function SET(f){_p({k:'do',f:f})}
 function GO(l){_p({k:'goto',l:l})}
 function IF(f,l){_p({k:'if',f:f,l:l})}

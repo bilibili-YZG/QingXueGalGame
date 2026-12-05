@@ -8,7 +8,12 @@ var OLD_MAP={1:'Upbeat1',2:'Healing1',3:'Healing2',4:'Melancholy1',5:'Happy1',6:
 /* 结局卡上播放的曲子 */
 var END_BGM={e1:'Happy1',e2:'Cozy1',e3:'Melancholy2',e4:'Happy1',e5:'Happy1',e6:'Melancholy2',e7:'Funny1',e8:'Funny1',e9:'Happy1',e10:'Happy1',e11:'Melancholy1',e12:'Happy1',e13:'Melancholy1',e14:'Happy1',e15:'Melancholy2',e16:'Happy1',e17:'Healing2',e18:'Melancholy1',e19:'Happy1',e20:'Funny1'};
 var SAVE_VER=21;
-function img(n){if(ASSETS&&ASSETS[n])return ASSETS[n];if(n==='tsall')return 'assets/bg/tsall.png';var d=n.indexOf('spr_')===0?'sprites':n.indexOf('cg_')===0?'cg':'bg';return 'assets/'+d+'/'+n+'.webp'}
+/* 素材版本号 XYL_BUILD：由 tools/gen-precache.js 按 precache 版本自动盖戳（脚本算哈希时把这一行按空值归一化，不会自引用）。
+   本地素材 URL 统一经 assetV 带上 ?v=<版本>：同名文件换了内容、版本一变就是新地址，浏览器 HTTP 缓存里的旧图自然作废；
+   SW 对带 ?v= 的素材按版本区分，页面与 SW 版本对不上时不供缓存里的旧图（见 sw.js）。 */
+var XYL_BUILD='2c91ce2a54';
+function assetV(u){if(!u||typeof u!=='string')return u;if(/^(https?:)?\/\//.test(u)||u.indexOf('data:')===0||u.indexOf('blob:')===0)return u;if(!XYL_BUILD)return u;return u+(u.indexOf('?')<0?'?v=':'&v=')+XYL_BUILD}
+function img(n){if(ASSETS&&ASSETS[n])return assetV(ASSETS[n]);if(n==='tsall')return assetV('assets/bg/tsall.png');var d=n.indexOf('spr_')===0?'sprites':n.indexOf('cg_')===0?'cg':'bg';return assetV('assets/'+d+'/'+n+'.webp')}
 var IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 
 /* ---------- 存储 ---------- */
@@ -22,7 +27,7 @@ function ldel(k){delete MEM[k];sdel(k)}
 function jget(k,d){try{return JSON.parse(lget(k)||'null')||d}catch(e){return d}}
 
 /* ---------- 设置 ---------- */
-var DEF={vol:60,mute:0,bgPause:1,spd:60,aut:60,font:'m',opa:100,ui:'auto',rot:1,shake:1,motion:1,skipAll:0,keepMode:0,hud:1,afft:1,rdc:1,sfx:1,hint:0,bk:1,tip:1,bgv:100,sev:100};
+var DEF={vol:60,mute:0,bgPause:1,spd:60,aut:60,font:'m',opa:100,ui:'auto',rot:1,shake:1,motion:1,pspr:1,skipAll:0,keepMode:0,hud:1,afft:1,rdc:1,sfx:1,hint:0,bk:1,tip:1,bgv:100,sev:100};
 var settings={};
 function loadSet(){settings=Object.assign({},DEF);var st=jget('xyl_set',{});
   try{if(!lget('xyl_set')&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){settings.motion=0;settings.shake=0}}catch(e){}
@@ -188,6 +193,13 @@ function plTrack(i){PL.t++;var f=function(){PL.d++;var b=document.getElementById
   i.onload=function(){if(!i.naturalWidth)BAD[n]=1};i.onerror=function(){BAD[n]=1};i.src=img(n);plTrack(i);
 })});
 function isFull(f){return /^spr_cyjb_(jul|mad)_/.test(f)}
+/* 主角立绘开关（设置 › 画面 › 主角立绘，settings.pspr，默认显示）：关掉时主角本人不上舞台。
+   主角名单 PROTAG_IDS 只认主角本人：player（男版）/ playerx（女版）。常一江是攻略对象，不是主角，
+   开关对他完全无效。主角立绘统一走 showNp 这一个显示点判断（剧本用 NP('player'/'playerx',…) 上台）；
+   后期改成多主角时，把新主角的代号加进这个名单即可，开关会一起管住，不用再改显示逻辑。 */
+var PROTAG_IDS=['player','playerx'];
+function isProtag(id){return PROTAG_IDS.indexOf(id)>=0}
+function protagHidden(){return settings.pspr==0}
 function bad(n){if(BAD[n])return;BAD[n]=1;if(cur.cy.on)showCy();refreshTitleSprite()}
 function sprName(x,o,e,nocd){
   var other=o==='sch'?'rst':'sch';
@@ -221,12 +233,51 @@ function showCy(){
   s.classList.add('on');
 }
 
+/* ---- 天气 + 时间（剧本用 WX('rain','sunset') 调用）----
+   #wx 是粒子层（雨丝/雪花/花瓣，只用 transform 动画，数量封顶），#wt 是时间滤镜层
+   （颜色盖在背景与立绘上，不换背景图本身）。当前天气时间记在 cur 上；
+   反复调同一组值不重建粒子层，不叠加。低端机（CPU ≤4 核或内存 ≤4GB）粒子减半；
+   动态效果关了（settings.motion==0）只改滤镜、不建粒子。 */
+var WX_N={rain:60,snow:40,petals:30}; /* 粒子数量上限：雨 60 条、雪 40 片、花瓣 30 片 */
+function wxLowEnd(){try{if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)return true;if(navigator.deviceMemory&&navigator.deviceMemory<=4)return true}catch(e){}return false}
+function setWeather(weather,time){
+  weather=weather||cur.weather||'clear';
+  if(['clear','rain','snow','petals','none'].indexOf(weather)<0)weather=cur.weather||'clear';
+  if(time===undefined||time===null||time==='keep')time=cur.time||'noon';
+  if(['morning','noon','sunset','night'].indexOf(time)<0)time=cur.time||'noon';
+  if(cur.weather===weather&&cur.time===time)return {weather:weather,time:time,unchanged:true};
+  cur.weather=weather;cur.time=time;
+  var wx=$('wx'),wt=$('wt');
+  if(wx){
+    wx.innerHTML=''; /* 先清掉旧粒子再建新的：反复调也不会叠加 */
+    if((weather==='rain'||weather==='snow'||weather==='petals')&&settings.motion!==0){
+      var n=WX_N[weather]||0;
+      if(wxLowEnd())n=Math.ceil(n/2); /* 低端机减半：雨 30、雪 20、花瓣 15 */
+      var cls=weather==='rain'?'wxr':(weather==='snow'?'wxs':'wxp');
+      for(var i=0;i<n;i++){
+        var p=document.createElement('i');p.className=cls;
+        p.style.left=(Math.random()*100)+'%';
+        if(weather==='rain'){p.style.animationDuration=(0.7+Math.random()*0.5)+'s';p.style.animationDelay=(-Math.random()*1.2)+'s'}
+        else if(weather==='snow'){var sd=6+Math.random()*5;p.style.width=p.style.height=(6+Math.random()*5)+'px';p.style.animationDuration=sd+'s';p.style.animationDelay=(-Math.random()*sd)+'s';p.style.setProperty('--dx',(Math.random()*60-30)+'px')}
+        else{var pd=8+Math.random()*6;p.style.animationDuration=pd+'s';p.style.animationDelay=(-Math.random()*pd)+'s';p.style.setProperty('--dx',(Math.random()*80-40)+'px')}
+        wx.appendChild(p);
+      }
+    }
+  }
+  if(wt)wt.className='wt-'+time;
+  return {weather:weather,time:time};
+}
+
 /* ---- 第二立绘位：同学左右同屏。图缺失时自动不显示，常一江保持居中 ---- */
-var NPN={ljy:'李佳瑜',yxk:'杨小焜',lxt:'刘馨桐',ctr:'陈天睿',zny:'张宁远',zmy:'赵鸣远',wym:'闻一鸣',zzy:'赵子一',gp:'常爷爷'};
+var NPN={player:'主角',playerx:'主角',ljy:'李佳瑜',yxk:'杨小焜',lxt:'刘馨桐',ctr:'陈天睿',zny:'张宁远',zmy:'赵鸣远',wym:'闻一鸣',zzy:'赵子一',lsr:'李思睿',tqz:'仝启正',wzw:'王子文',zab:'张奥博',xjt:'邢进涛',gmx:'郭梦萱',wyx:'王艺潇',wmh:'吴墨菡',lyh:'鲁雨航',gp:'常爷爷',hu:'胡老师',dean:'李主任',zyj:'郑老师',lg:'刘老师',msh:'🐴'};
+/* 每个人的舞台服装（立绘文件名 spr_<id>_<服装>_<表情>）：不写默认校服 sch。
+   主角和几位老师只有便服 cas；常爷爷便服为主、原版自带一张校服版兜底；张宁远另有便服一套，校服优先。 */
+var NPOUTFIT={player:['cas'],playerx:['cas'],gp:['cas','sch'],hu:['cas'],dean:['cas'],zyj:['cas'],lg:['cas'],msh:['cas'],zny:['sch','cas'],znyx:['sch','cas']};
+function npOutfits(id){return NPOUTFIT[id]||['sch']}
 var NBAD={};
 /* 同学立绘预载：缺图的先标记为坏图，之后不再请求 */
-setTimeout(function(){Object.keys(NPN).forEach(function(id){[id,id+'x'].forEach(function(k){['nrm','hap','ann'].forEach(function(e){
-  var n='spr_'+k+'_sch_'+e,i=new Image();i.onerror=function(){NBAD[n]=1};i.src=img(n)})})})},1200);
+setTimeout(function(){Object.keys(NPN).forEach(function(id){[id,id+'x'].forEach(function(k){npOutfits(k).forEach(function(o){['nrm','hap','ann'].forEach(function(e){
+  var n='spr_'+k+'_'+o+'_'+e,i=new Image();i.onerror=function(){NBAD[n]=1};i.src=img(n)})})})})},1200);
 function npHide(){npTok++;$('npc').classList.remove('on');stage.classList.remove('dual');stage.classList.remove('dualr')}
 function npShow(){var r=cur.np.side==='r';$('npc').className='on'+(r?' r':'');stage.classList.toggle('dual',!r);stage.classList.toggle('dualr',r);npDim()}
 function npDim(w){
@@ -237,9 +288,9 @@ function npDim(w){
 var npTok=0;
 function showNp(){
   var tk=++npTok;
-  if(!cur.np||!cur.np.on||!cur.np.id||onCg()){npHide();return}
+  if(!cur.np||!cur.np.on||!cur.np.id||onCg()||(protagHidden()&&isProtag(cur.np.id))){npHide();return}
   var tr=[cur.np.e,'nrm','hap'],ids=(V.swp&&V.swp[cur.np.id])?[cur.np.id+'x',cur.np.id]:[cur.np.id],cand=[];
-  ids.forEach(function(id){tr.forEach(function(e){var n='spr_'+id+'_sch_'+e;if(cand.indexOf(n)<0&&!NBAD[n])cand.push(n)})});
+  ids.forEach(function(id){npOutfits(id).forEach(function(o){tr.forEach(function(e){var n='spr_'+id+'_'+o+'_'+e;if(cand.indexOf(n)<0&&!NBAD[n])cand.push(n)})})});
   var im=$('npi');
   (function tryNext(k){
     if(tk!==npTok)return;                    // 已被之后的指令取代（例如已经 NPOFF），不再显示
@@ -267,7 +318,7 @@ function toast(t,c){var nw=Date.now();if(tLast[t]&&nw-tLast[t]<3000)return;tLast
 /* 按章节标题自动套用演出（不新增剧情步骤，旧存档不受影响）：旧相册=黑白回忆；梦境章节=上下黑边 */
 var CAPFX={'第八章·旧相册':'bw','第六章·第一夜':'bars','第七章·第二夜':'bars','第八章·第三夜':'bars','第九章·梦的对照':'bars','终章·同一个梦':'bars'};
 function capFx(t){var m=CAPFX[t];cur.fxbw=m==='bw'?1:0;cur.fxbars=m==='bars'?1:0;stage.classList.toggle('fxbw',!!cur.fxbw);stage.classList.toggle('fxbars',!!cur.fxbars)}
-window.XYL_DBG={capFx:capFx,setBg:setBg,showCy:showCy,showNp:showNp,onCg:onCg,cur:function(){return cur}};   // 仅供 tools/e2e-v26.js 调用
+window.XYL_DBG={capFx:capFx,setBg:setBg,showCy:showCy,showNp:showNp,onCg:onCg,setWeather:setWeather,fx:fx,cur:function(){return cur}};   // 仅供 tools/e2e-v26.js 调用
 function fx(n){
   if(n==='shake')sfx('thump');if(n==='flash')sfx('flash');
   if(n==='shake'&&settings.shake==1){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');setTimeout(function(){stage.classList.remove('shake')},520)}
@@ -509,6 +560,7 @@ function run(){
       case 'npoff':cur.np.on=false;showNp();break;
       case 'swp':V.swp=V.swp||{};V.swp[c.id]=c.on?1:0;if(cur.np&&cur.np.on&&cur.np.id===c.id){$('npi').dataset.k='';showNp()}break;
       case 'fx':fx(c.n);break;
+      case 'wx':setWeather(c.w,c.t);break;
       case 'do':var a=V.aff,k=V.chaos;c.f(V);diff(a,k);break;
       case 'ach':unlock(c.id);break;
       case 'fr':V.frl=V.frl||{};if(!V.frl[c.n]){V.frl[c.n]=1;V.fr=(V.fr||0)+1;toast('👥 新好友：'+c.n,1);sfx('friend')}break;
@@ -807,7 +859,7 @@ function refreshTitle(){
   $('bCont').disabled=!validSave(lget('xyl_auto'));
 }
 function toTitle(){
-  stage.classList.remove('fxbw','fxbars');hist=[];lineHist=[];replay=null;inGame=false;waiting=null;busy=false;stopSkip();auto=false;$('mAuto').classList.remove('act');clearTimeout(autoT);clearInterval(tmr);
+  stage.classList.remove('fxbw','fxbars');setWeather('clear','noon');hist=[];lineHist=[];replay=null;inGame=false;waiting=null;busy=false;stopSkip();auto=false;$('mAuto').classList.remove('act');clearTimeout(autoT);clearInterval(tmr);
   hidden=false;$('box').style.visibility='';$('menu').style.visibility='';
   clearInterval(mgT);$('mg').classList.remove('on');hideScr();$('ph').classList.remove('on');$('endc').classList.remove('on');$('box').classList.remove('on');$('menu').classList.remove('on');$('chs').classList.remove('on');$('cap').classList.remove('on');$('spr').classList.remove('on');npHide();$('hud').classList.remove('on');
   setBg('07_school_gate_sakura');$('title').classList.add('on');refreshTitle();
@@ -837,7 +889,7 @@ $('sGo').onclick=function(){
   $('pn').style.outline='';$('pn').blur();
   V={pn:n,pg:pg,sex:'b'};lset('xyl_last',JSON.stringify({pn:n,pg:pg}));
   hideScr();$('title').classList.remove('on');
-  cur={i:L.start,bg:'',bgm:0,cy:{on:false,o:'sch',e:'nrm'},np:{on:false,id:'',e:'nrm',side:'l'},lbl:'序章'};stage.classList.remove('fxbw','fxbars');inGame=true;logs=[];hist=[];hidden=false;
+  cur={i:L.start,bg:'',bgm:0,cy:{on:false,o:'sch',e:'nrm'},np:{on:false,id:'',e:'nrm',side:'l'},lbl:'序章'};stage.classList.remove('fxbw','fxbars');setWeather('clear','noon');inGame=true;logs=[];hist=[];hidden=false;
   $('spr').classList.remove('on');npHide();$('chs').classList.remove('on');
   run();
 };
@@ -966,7 +1018,7 @@ function openMem(tab){
     });
     g.appendChild(eg);
     $('memc').textContent='章节 '+nc+' / '+nt+'　·　结局 '+ne+' / '+Object.keys(ENDINGS).length+'　·　回想不会改动存档、结局和成就；章节在经过时收录，结局在达成时收录';
-  }else{
+  }else if(MEM_TAB===4){
     g.className='fmap';var cpv=cpHas(),vv=jget('xyl_var',{}),gt2=endsGot(),anyE=Object.keys(gt2).length>0,nch=Object.keys(jget('xyl_ch',{})).length;
     LANES.forEach(function(ln){
       var row=document.createElement('div');row.className='fml';
@@ -978,12 +1030,180 @@ function openMem(tab){
       g.appendChild(row);
     });
     $('memc').textContent='选项覆盖 '+nch+' / '+CH_TOTAL+'（只统计这次更新之后做过的选择）　·　亮起的是走过的章节和达成的结局，鼠标停在“？”上能看到提示';
+  }else if(MEM_TAB===5){
+    g.className='sprgal';renderSprGal(g);
   }
   openScr('mem');pn.scrollTop=keep;
 }
 document.querySelectorAll('#memTabs button').forEach(function(b){b.onclick=function(e){e.stopPropagation();openMem(+b.dataset.t)}});
 $('bMem').onclick=function(){openMem()};
 $('cgv').onclick=function(e){e.stopPropagation();this.classList.remove('on')};
+/* ---------- 鉴赏 › 立绘 ----------
+   数据源是原版自带贴图清单 SPR_FILES（js/data/sprites.js，扫描原版 assets/ 生成），不引用外部清单。
+   按角色分组：常一江分男生/女生两版，同学分原版/性转版；组内按服装分区、表情按固定顺序排。
+   点开大图：滚轮/双指缩放（1x–4x）、拖动平移、双击或「重置 1x」回到 1x 居中（Pointer Events，鼠标触摸通用）。 */
+var SPR_EXPR_ORDER=['nrm','hap','shy','sur','ann','irr','dis','cry'];
+var SPR_EXPR_NAMES={nrm:'平常',hap:'开心',shy:'害羞',sur:'惊讶',ann:'生气',irr:'烦躁',dis:'嫌弃',cry:'哭'};
+var SPR_OUTFIT_ORDER=['sch','opn','rst','cas','cas2','jul','mad'];
+var SPR_OUTFIT_NAMES={sch:'校服',opn:'摘口罩',rst:'运动服',cas:'便服',cas2:'便服·黑',jul:'朱丽叶戏服',mad:'男娘装'};
+var SPR_CHAR_NAMES={player:'主角',cyj:'常一江',ljy:'李佳瑜',yxk:'杨小焜',lxt:'刘馨桐',ctr:'陈天睿',zny:'张宁远',zmy:'赵鸣远',wym:'闻一鸣',zzy:'赵子一',lsr:'李思睿',tqz:'仝启正',wzw:'王子文',zab:'张奥博',xjt:'邢进涛',gmx:'郭梦萱',wyx:'王艺潇',wmh:'吴墨菡',lyh:'鲁雨航',gp:'常爷爷',hu:'胡老师',dean:'教导主任',zyj:'郑老师',lg:'刘老师',msh:'🐴'};
+var SPR_CHAR_ORDER=['player','cyj','ljy','yxk','lxt','ctr','zny','zmy','wym','zzy','lsr','tqz','wzw','zab','xjt','gmx','wyx','wmh','lyh','gp','hu','dean','zyj','lg','msh'];
+function sprParse(f){var p=f.split('_');return{prefix:p[1],outfit:p[2],expr:p[3]}}
+function sprChars(){
+  var files=(typeof SPR_FILES!=='undefined')?SPR_FILES:[],byBase={};
+  files.forEach(function(it){
+    var prefix=sprParse(it.f).prefix,base,ver;
+    if(prefix==='player'){base='player';ver='b'}else if(prefix==='playerx'){base='player';ver='g'}
+    else if(prefix==='cyjb'){base='cyj';ver='b'}else if(prefix==='cyjg'){base='cyj';ver='g'}
+    else if(/x$/.test(prefix)&&SPR_CHAR_NAMES[prefix.slice(0,-1)]){base=prefix.slice(0,-1);ver='x'}
+    else{base=prefix;ver='o'}
+    if(!byBase[base])byBase[base]={};
+    (byBase[base][ver]=byBase[base][ver]||[]).push(it);
+  });
+  var chars=[];
+  SPR_CHAR_ORDER.concat(Object.keys(byBase).filter(function(b){return SPR_CHAR_ORDER.indexOf(b)<0})).forEach(function(base){
+    var vm=byBase[base];if(!vm)return;
+    var vers=[];
+    [['b','男生'],['g','女生'],['o','原版'],['x','性转版']].forEach(function(vd){if(vm[vd[0]])vers.push({key:vd[0],verLabel:vd[1],files:vm[vd[0]]})});
+    if(vers.length)chars.push({id:base,name:SPR_CHAR_NAMES[base]||base,versions:vers});
+  });
+  return chars;
+}
+var sprCharIx=0,sprVerIx=0,sprCur=null;
+function sprVerLabel(ch,v){if(ch.id==='player')return '主角（'+(v.key==='b'?'男':'女')+'）';return ch.id==='cyj'?ch.name+'（'+v.verLabel+'）':(v.key==='x'?ch.name+'（性转）':ch.name)}
+function renderSprGal(g){
+  var chars=sprChars(),total=(typeof SPR_FILES!=='undefined')?SPR_FILES.length:0;
+  $('memc').textContent='立绘 '+total+' 张 · 点一张看大图，大图可以滚轮/双指缩放、拖动平移';
+  if(!chars.length){g.innerHTML='<p class="hint">还没有立绘。</p>';return}
+  if(sprCharIx>=chars.length)sprCharIx=0;
+  var ch=chars[sprCharIx];if(sprVerIx>=ch.versions.length)sprVerIx=0;
+  var ver=ch.versions[sprVerIx];
+  var tabs=document.createElement('div');tabs.className='spr-tabs';
+  chars.forEach(function(c,i){
+    var b=document.createElement('button');b.textContent=c.name+' ';
+    var s=document.createElement('small');s.textContent=c.versions.reduce(function(n,v){return n+v.files.length},0)+' 张';b.appendChild(s);
+    if(i===sprCharIx)b.classList.add('on');
+    b.onclick=function(e){e.stopPropagation();sprCharIx=i;sprVerIx=0;openMem()};
+    tabs.appendChild(b);
+  });
+  g.appendChild(tabs);
+  if(ch.versions.length>1){
+    var vs=document.createElement('div');vs.className='spr-vers';
+    ch.versions.forEach(function(v,i){
+      var b=document.createElement('button');b.textContent=v.verLabel+' ';
+      var s=document.createElement('small');s.textContent=v.files.length+' 张';b.appendChild(s);
+      if(i===sprVerIx)b.classList.add('on');
+      b.onclick=function(e){e.stopPropagation();sprVerIx=i;openMem()};
+      vs.appendChild(b);
+    });
+    g.appendChild(vs);
+  }
+  var byOutfit={};
+  ver.files.forEach(function(it){var p=sprParse(it.f);(byOutfit[p.outfit]=byOutfit[p.outfit]||{})[p.expr]=it});
+  var outfits=SPR_OUTFIT_ORDER.filter(function(o){return byOutfit[o]}).concat(Object.keys(byOutfit).filter(function(o){return SPR_OUTFIT_ORDER.indexOf(o)<0}));
+  outfits.forEach(function(o){
+    var m=byOutfit[o];
+    var sec=document.createElement('div');sec.className='spr-outfit';
+    var h=document.createElement('h3');h.textContent=SPR_OUTFIT_NAMES[o]||o;
+    var sm=document.createElement('small');sm.textContent=Object.keys(m).length+' 个表情';h.appendChild(sm);sec.appendChild(h);
+    var grid=document.createElement('div');grid.className='spr-grid';
+    SPR_EXPR_ORDER.forEach(function(e){
+      var it=m[e];if(!it)return;
+      var d=document.createElement('div');d.className='spr-thumb';
+      var im=document.createElement('img');im.loading='lazy';im.alt=sprVerLabel(ch,ver)+' '+(SPR_OUTFIT_NAMES[o]||o)+' '+(SPR_EXPR_NAMES[e]||e);im.src=assetV(it.p);
+      var b=document.createElement('b');b.textContent=SPR_EXPR_NAMES[e]||e;
+      d.appendChild(im);d.appendChild(b);
+      d.onclick=function(ev){ev.stopPropagation();sprOpenView(g,ch,ver,o,e)};
+      grid.appendChild(d);
+    });
+    sec.appendChild(grid);g.appendChild(sec);
+  });
+}
+function sprOpenView(g,ch,ver,outfit,expr){
+  var files={};
+  ver.files.forEach(function(it){var p=sprParse(it.f);if(p.outfit===outfit)files[p.expr]=it});
+  if(!files[expr])return;
+  sprCur={label:sprVerLabel(ch,ver),outfit:outfit,expr:expr,files:files};
+  g.innerHTML='';
+  var view=document.createElement('div');view.id='sprView';
+  var row=document.createElement('div');row.className='row';row.style.alignItems='center';
+  var back=document.createElement('button');back.className='dbtn';back.textContent='← 返回列表';
+  back.onclick=function(e){e.stopPropagation();sprCur=null;sprZoomReset();openMem()};
+  var cap=document.createElement('b');cap.className='spr-cap';cap.id='sprCap';
+  var rst=document.createElement('button');rst.className='dbtn';rst.textContent='重置 1x';
+  rst.onclick=function(e){e.stopPropagation();sprZoomReset()};
+  row.appendChild(back);row.appendChild(cap);row.appendChild(rst);view.appendChild(row);
+  var box=document.createElement('div');box.className='spr-view-img';
+  var im=document.createElement('img');im.id='sprImg';im.alt='';im.draggable=false;
+  box.appendChild(im);view.appendChild(box);
+  var ex=document.createElement('div');ex.className='spr-exprs';ex.id='sprExprs';
+  view.appendChild(ex);
+  g.appendChild(view);
+  sprShowExpr();sprZoomWire(box);
+}
+function sprShowExpr(){
+  var c=sprCur;if(!c)return;
+  sprZoomReset();
+  var im=$('sprImg'),cap=$('sprCap'),box=$('sprExprs');if(!im||!cap||!box)return;
+  im.src=assetV(c.files[c.expr].p);
+  im.alt=c.label+' '+(SPR_OUTFIT_NAMES[c.outfit]||c.outfit)+' '+(SPR_EXPR_NAMES[c.expr]||c.expr);
+  cap.textContent=c.label+' · '+(SPR_OUTFIT_NAMES[c.outfit]||c.outfit)+' · '+(SPR_EXPR_NAMES[c.expr]||c.expr);
+  box.innerHTML='';
+  SPR_EXPR_ORDER.forEach(function(e){
+    var b=document.createElement('button');b.textContent=SPR_EXPR_NAMES[e]||e;
+    if(!c.files[e])b.disabled=true;
+    if(e===c.expr)b.classList.add('on');
+    b.onclick=function(ev){ev.stopPropagation();if(!c.files[e])return;c.expr=e;sprShowExpr()};
+    box.appendChild(b);
+  });
+}
+/* 大图缩放：滚轮/双指缩放（1x–4x）+ 拖动平移；平移范围有限制，别把图拖丢 */
+var sprZoom={s:1,x:0,y:0},sprPtrs={};
+function sprZoomApply(){var im=$('sprImg');if(im)im.style.transform=(sprZoom.s===1&&sprZoom.x===0&&sprZoom.y===0)?'':'translate('+sprZoom.x+'px,'+sprZoom.y+'px) scale('+sprZoom.s+')'}
+function sprZoomReset(){sprZoom={s:1,x:0,y:0};sprPtrs={};sprZoomApply()}
+function sprZoomClamp(box){
+  var im=$('sprImg');if(!box||!im)return;
+  if(sprZoom.s<=1){sprZoom.s=1;sprZoom.x=0;sprZoom.y=0;return}
+  var mx=Math.max(0,(im.offsetWidth*sprZoom.s-box.clientWidth)/2+20);
+  var my=Math.max(0,(im.offsetHeight*sprZoom.s-box.clientHeight)/2+20);
+  if(sprZoom.x>mx)sprZoom.x=mx;if(sprZoom.x<-mx)sprZoom.x=-mx;
+  if(sprZoom.y>my)sprZoom.y=my;if(sprZoom.y<-my)sprZoom.y=-my;
+}
+function sprZoomAt(box,cx,cy,ns){
+  if(!box)return;
+  var r=box.getBoundingClientRect(),ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2);
+  var f=ns/sprZoom.s;
+  sprZoom.x=ox-(ox-sprZoom.x)*f; sprZoom.y=oy-(oy-sprZoom.y)*f;
+  sprZoom.s=ns;sprZoomClamp(box);sprZoomApply();
+}
+function sprZoomWire(box){
+  if(!box||box._zwired)return;box._zwired=true;
+  box.addEventListener('wheel',function(e){e.preventDefault();var ns=sprZoom.s*(e.deltaY<0?1.15:1/1.15);if(ns<1)ns=1;if(ns>4)ns=4;sprZoomAt(box,e.clientX,e.clientY,ns)},{passive:false});
+  box.addEventListener('pointerdown',function(e){try{box.setPointerCapture(e.pointerId)}catch(err){}sprPtrs[e.pointerId]={x:e.clientX,y:e.clientY}});
+  box.addEventListener('pointermove',function(e){
+    var p=sprPtrs[e.pointerId];if(!p)return;
+    var ks=Object.keys(sprPtrs);
+    if(ks.length===2){
+      var o=sprPtrs[ks[0]===String(e.pointerId)?ks[1]:ks[0]];
+      var od=Math.hypot(p.x-o.x,p.y-o.y);
+      var nmx=(p.x+o.x)/2,nmy=(p.y+o.y)/2;
+      sprPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var nd=Math.hypot(e.clientX-o.x,e.clientY-o.y);
+      var nmx2=(e.clientX+o.x)/2,nmy2=(e.clientY+o.y)/2;
+      var ns=sprZoom.s*(od>0?nd/od:1);if(ns<1)ns=1;if(ns>4)ns=4;
+      sprZoomAt(box,nmx2,nmy2,ns);
+      sprZoom.x+=nmx2-nmx;sprZoom.y+=nmy2-nmy;sprZoomClamp(box);sprZoomApply();
+    }else{
+      sprZoom.x+=e.clientX-p.x;sprZoom.y+=e.clientY-p.y;
+      sprPtrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      sprZoomClamp(box);sprZoomApply();
+    }
+  });
+  var end=function(e){delete sprPtrs[e.pointerId]};
+  box.addEventListener('pointerup',end);
+  box.addEventListener('pointercancel',end);
+  box.addEventListener('dblclick',function(){sprZoomReset()});
+}
 var VARS=[['A1','戏剧社 ①'],['A2','戏剧社 ②'],['A3','戏剧社 ③'],['B1','研究会 ①'],['B2','研究会 ②'],['B3','研究会 ③'],['C1','豆浆铺 ①'],['C2','豆浆铺 ②']];
 function hintTxt(e,ok){
   var t=e.hint.replace(/\{他\}|\{她\}/g,'常一江');if(ok||settings.tip>=2)return t;
@@ -1052,7 +1272,7 @@ function syncSet(){
   $('fsRow').style.display=fsOk?'':'none';
   $('fsB').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'退出全屏':'进入全屏';
 }
-function applyAll(){saveSet();applyVol();applyLook();fit();syncSet();updHud()}
+function applyAll(){saveSet();applyVol();applyLook();fit();syncSet();updHud();if(inGame){showCy();showNp()}}
 ['vol','bgv','sev','spd','aut','opa'].forEach(function(k){
   $(k).oninput=function(){settings[k]=+this.value;applyAll();if(k==='spd'||k==='aut')startPreview()};
   $(k).addEventListener('click',function(e){e.stopPropagation()});
@@ -1283,11 +1503,19 @@ document.addEventListener('keyup',function(e){if(e.key==='Control'&&!$('mSkip').
 
 applyLook();fit();
 /* ---------- 离线游玩（PWA）---------- */
-var OFFC='xyl-assets-v1',offList=null,offBusy=false;
+var OFFC='xyl-assets-v1',offList=null,offBusy=false,OFF_VERSION='';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+/* 资源缓存按 precache 版本命名（xyl-assets-<版本>）：版本一变就换新缓存名，并清掉旧版本的资源缓存，
+   同名素材换了新版也不会再读到旧图（以前固定名 xyl-assets-v1 时，旧图进缓存就一直用旧的）。 */
+function offCleanStale(){
+  if(!window.caches||!caches.keys)return;
+  caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('xyl-assets-')===0&&k!==OFFC)caches.delete(k)})}).catch(function(){});
+}
 function offInfo(){
   if(offList)return Promise.resolve(offList);
-  return fetch('precache.json').then(function(r){return r.json()}).then(function(j){offList=j;return j});
+  return fetch('precache.json').then(function(r){return r.json()}).then(function(j){offList=j;
+    if(j.version&&j.version!==OFF_VERSION){OFF_VERSION=j.version;OFFC='xyl-assets-'+j.version;offCleanStale()}
+    return j});
 }
 function offRefresh(){
   var st=$('offSt'),bt=$('offBtn');
@@ -1312,6 +1540,23 @@ $('offBtn').onclick=stop(function(){
     }).catch(function(){offBusy=false;offRefresh();toast('下载失败，请检查网络',1)});
   });
 });
+/* ---------- 清除缓存（设置 › 数据） ---------- */
+/* 严格时序：先等 Service Worker 全部注销完（防它在删缓存期间又把素材写回缓存），再删光所有 Cache Storage，两步都完成才硬刷新 */
+function wipeCaches(){
+  var unreg=Promise.resolve();
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)unreg=navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){return false})}))}).catch(function(){});
+  return unreg.then(function(){
+    if(!window.caches||!caches.keys)return;
+    return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k).catch(function(){return false})}))}).catch(function(){});
+  });
+}
+/* 硬刷新：地址后加时间戳，绕开浏览器 HTTP 缓存重新拉 index.html（location.reload(true) 已废弃，普通刷新可能还读旧缓存） */
+function hardRefresh(){location.href=location.pathname+'?v='+Date.now()}
+/* 清缓存专用出口：全部删干净之后才硬刷新，不让刷新抢跑、读到没删净的旧缓存 */
+function wipeAndHardRefresh(){return wipeCaches().then(function(){hardRefresh()})}
+$('cacheClearBtn').onclick=stop(function(){confirmBox('清除游戏的离线缓存？清除后会硬刷新，重新拉取最新版。存档、设置不受影响，之后需要时会重新下载素材。（浏览器自身的缓存网页清不掉。）',function(){
+  offList=null;wipeAndHardRefresh();
+})});
 /* ---------- v26：滑动手势 / 手柄 ---------- */
 (function(){
   var tx=0,ty=0,tt=0,on=false;
